@@ -29,7 +29,7 @@ const WORKS = [
   { title: 'AniDetect', year: '2025 · SHELL SSSVC FINALIST', img: 'photos/work-anidetect.jpg',
     label: 'WORK 5 — AniDetect prototype / poster',
     desc: 'IoT highway animal-movement detection linked to car systems to warn drivers and prevent wildlife accidents.',
-    stack: 'IOT · DETECTION · ROAD SAFETY', link: '' },
+    stack: 'IOT · DETECTION · ROAD SAFETY', link: 'https://youtu.be/rnpedQgGNm0', video: 'rnpedQgGNm0' },
   { title: 'MedTech', year: '2026 · TECHFRONTIER FINALIST', img: 'photos/work-medtech.jpg',
     label: 'WORK 6 — MedTech smart first-aid kit',
     desc: 'A start-up concept for a smart first-aid kit pairing an IoT ECG monitor with health-support software.',
@@ -448,7 +448,9 @@ function initWorks() {
     $('#w-idx').textContent = `${String(i + 1).padStart(2, '0')} / ${String(WORKS.length).padStart(2, '0')}`;
     $('#w-year').textContent = w.year; $('#w-desc').textContent = w.desc; $('#w-stack').textContent = w.stack;
     const t = $('#w-title'); t.dataset.final = w.title; t.textContent = w.title; scramble(t, 0.6);
-    const a = $('#w-link'); if (w.link) { a.href = w.link; a.style.display = ''; } else a.style.display = 'none';
+    const a = $('#w-link'); if (w.link) { a.href = w.link; a.style.display = ''; a.textContent = w.video ? 'OPEN ON YOUTUBE ↗' : 'VIEW PROJECT ↗'; } else a.style.display = 'none';
+    $('#w-play').style.display = w.video ? '' : 'none';
+    $('.works-view').classList.toggle('has-video', !!w.video);
     $$('li', list).forEach((li, k) => li.classList.toggle('on', k === i));
   }
   function go(i, d) {
@@ -467,11 +469,34 @@ function initWorks() {
   $('#w-prev').onclick = () => go(cur - 1, -1);
   let sx = null;
   canvas.addEventListener('pointerdown', (e) => { sx = e.clientX; });
-  addEventListener('pointerup', (e) => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); else if (e.target === canvas) go(cur + 1, 1); });
+  addEventListener('pointerup', (e) => { if (sx === null) return; const dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    else if (e.target === canvas) { if (WORKS[cur].video) openVideo(WORKS[cur]); else go(cur + 1, 1); } });
+
+  // in-page TV player for projects that have a video
+  const modal = $('#video-modal'), frame = $('#video-frame');
+  let playing = false;
+  function openVideo(w) {
+    playing = true;
+    frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${w.video}?autoplay=1&rel=0&modestbranding=1" title="${w.title} video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    $('#video-title').textContent = w.title + ' — PROJECT VIDEO';
+    modal.hidden = false; Sound.tear();
+    gsap.fromTo('.vm-screen', { scaleY: 0.01, scaleX: 1.2, filter: 'brightness(5)' }, { scaleY: 1, scaleX: 1, filter: 'brightness(1)', duration: 0.6, ease: 'expo.out' });
+    gsap.fromTo(modal, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+  }
+  function closeVideo() {
+    if (modal.hidden) return;
+    gsap.to('.vm-screen', { scaleY: 0.01, scaleX: 1.2, filter: 'brightness(5)', duration: 0.35, ease: 'power3.in' });
+    gsap.to(modal, { opacity: 0, duration: 0.3, delay: 0.15, onComplete: () => { modal.hidden = true; frame.innerHTML = ''; playing = false; } });
+  }
+  $('#w-play').onclick = () => openVideo(WORKS[cur]);
+  $('#vm-close').onclick = closeVideo;
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeVideo(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') closeVideo(); });
   let inView = false;
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { threshold: 0.3 }).observe(canvas);
   addEventListener('keydown', (e) => { if (!inView) return; if (e.key === 'ArrowRight') go(cur + 1, 1); if (e.key === 'ArrowLeft') go(cur - 1, -1); });
-  setInterval(() => { if (inView && !busy && !document.hidden) go(cur + 1, 1); }, 6500);
+  setInterval(() => { if (inView && !busy && !playing && !document.hidden && !WORKS[cur].video) go(cur + 1, 1); }, 6500);
 
   function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); mat.uniforms.res.value.set(w, h); }
   resize(); addEventListener('resize', resize);
@@ -590,11 +615,11 @@ function initTransitions() {
   // 4. experience: pinned horizontal film-strip with a red progress line
   if (desktop) {
     const track = $('.timeline'), wrap = $('.h-wrap'), bar = $('.tl-progress span'), items = $$('.timeline li.t-item');
+    let lit = -1;
     const dist = () => Math.max(0, track.scrollWidth - wrap.clientWidth + innerWidth * 0.06);
     const tween = gsap.to(track, { x: () => -dist(), ease: 'none',
       scrollTrigger: { trigger: '.exp-pin', start: 'top top', end: () => '+=' + dist() * 1.2, pin: true, scrub: 0.6, invalidateOnRefresh: true,
         onUpdate: (s) => { bar.style.transform = `scaleX(${s.progress})`; light(); } } });
-    let lit = -1;
     function light() { // the card nearest the 40% line of the screen is "on air"
       let best = 0, bd = Infinity;
       items.forEach((li, i) => { const r = li.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - innerWidth * 0.4); if (d < bd) { bd = d; best = i; } });
