@@ -157,7 +157,7 @@ const Mast = {};
 function initMast() {
   const canvas = $('#mast');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.25 : 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = P.exposure;
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x08080a, P.fog);
@@ -239,6 +239,55 @@ function initMast() {
   const points = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: accent, size: 0.035, transparent: true, opacity: 0.8 }));
   scene.add(points);
 
+  /* ---------- floating CRT television (the camera flies into it on scroll) ---------- */
+  const tv = new THREE.Group(); scene.add(tv);
+  const SW = 2.7, SH = 1.7; // screen size (world units)
+  const tvBody = new THREE.Mesh(new THREE.BoxGeometry(3.25, 2.25, 1.5), new THREE.MeshStandardMaterial({ color: 0x18181c, metalness: 0.4, roughness: 0.45 }));
+  tvBody.position.z = -0.72; tv.add(tvBody);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.5, 1.1), dark); back.position.z = -1.9; tv.add(back);
+  const bezel = new THREE.Mesh(new THREE.BoxGeometry(3.05, 2.05, 0.08), new THREE.MeshStandardMaterial({ color: 0x3a3a42, metalness: 0.5, roughness: 0.4 })); bezel.position.z = 0.02; tv.add(bezel);
+  const sc = document.createElement('canvas'); sc.width = 1024; sc.height = 645;
+  const sctx = sc.getContext('2d');
+  const screenTex = new THREE.CanvasTexture(sc); screenTex.colorSpace = THREE.SRGBColorSpace;
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
+  screen.position.z = 0.07; tv.add(screen);
+  [[-0.35, 0.5], [0.35, -0.55]].forEach(([x, rz]) => { // rabbit-ear antennas
+    const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.5, 6), metal);
+    ear.position.set(x, 1.75, -0.8); ear.rotation.z = rz; tv.add(ear);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), glow); tip.position.set(x - Math.sin(rz) * 0.75, 1.75 + Math.cos(rz) * 0.75, -0.8); tv.add(tip);
+  });
+  const knobs = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.05), glow); knobs.position.set(1.1, -1.08, 0.05); tv.add(knobs);
+  // static layer is painted once (after fonts load); per frame we only add jitter, rolling bar and a little snow
+  let staticLayer = null;
+  function buildStatic() {
+    const c = document.createElement('canvas'); c.width = sc.width; c.height = sc.height;
+    const g = c.getContext('2d'), W = c.width, H = c.height;
+    g.fillStyle = '#0b0b0e'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(255,35,64,.16)'; g.lineWidth = 1;
+    for (let x = 0; x < W; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (let y = 0; y < H; y += 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.fillStyle = '#ff2340'; g.font = '600 22px "JetBrains Mono", monospace'; g.fillText('CH 01 ▸ ABOUT', 48, 64);
+    g.fillStyle = '#d8d4d6'; g.font = '400 150px Anton, Impact, sans-serif'; g.fillText('ABOUT ME', 44, 250);
+    g.fillStyle = '#ff2340'; g.font = '400 72px Anton, Impact, sans-serif'; g.fillText('JANE HO JING YING', 48, 340);
+    g.fillStyle = '#9a96a0'; g.font = '400 24px "JetBrains Mono", monospace';
+    g.fillText('COMPUTER SCIENCE · UTS · SIBU, SARAWAK', 50, 400); g.fillText('WEB · UI/UX · IOT · 3D', 50, 440);
+    g.strokeStyle = '#ff2340'; g.setLineDash([10, 8]); g.strokeRect(700, 380, 270, 210); g.setLineDash([]);
+    g.fillStyle = '#9a96a0'; g.font = '400 16px "JetBrains Mono", monospace'; g.fillText('[ PHOTO 1 ]', 778, 490);
+    g.fillStyle = 'rgba(0,0,0,.28)'; for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
+    staticLayer = c;
+  }
+  document.fonts.ready.then(buildStatic);
+  function drawScreen(t) {
+    if (!staticLayer) buildStatic();
+    const g = sctx, W = sc.width, H = sc.height;
+    const jit = Math.random() < 0.08 ? (Math.random() - 0.5) * 30 : 0;
+    g.drawImage(staticLayer, jit, 0);
+    if (Math.sin(t * 5) > 0) { g.fillStyle = '#ff2340'; g.font = '400 24px "JetBrains Mono", monospace'; g.fillText('▼ SCROLL TO TUNE IN', 50, 560); }
+    const band = (t * 160) % (H + 120) - 60; g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(0, band, W, 60);
+    g.fillStyle = 'rgba(255,255,255,.09)'; for (let i = 0; i < 70; i++) g.fillRect(Math.random() * W, Math.random() * H, 2, 2);
+    screenTex.needsUpdate = true;
+  }
+
   // lights
   scene.add(new THREE.HemisphereLight(0x332233, 0x050505, 0.6));
   const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(-4, 6, 5); scene.add(key);
@@ -260,10 +309,15 @@ function initMast() {
     camera.aspect = w / h; camera.updateProjectionMatrix();
     const wide = w > 900;
     mast.position.x = wide ? 3.6 * Math.min(1.25, (w / h) / 1.9) : 0.4; mast.position.y = wide ? 0 : 1.2;
+    if (wide) { tv.position.set(mast.position.x + 3.3, 2.3, -2.5); tv.rotation.set(0.04, -0.42, 0); tv.scale.setScalar(0.85); }
+    else { tv.position.set(0.9, 5.9, -2); tv.rotation.set(0.1, -0.2, 0); tv.scale.setScalar(0.62); }
   }
   resize(); addEventListener('resize', resize);
 
-  let visible = true, scrollP = 0;
+  let visible = true, scrollP = 0, frameN = 0;
+  const basePos = new THREE.Vector3(), baseLook = new THREE.Vector3(), tgtPos = new THREE.Vector3(), look = new THREE.Vector3(), sp = new THREE.Vector3(), nrm = new THREE.Vector3();
+  const smooth = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const easeInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
   const clock = new THREE.Clock();
   function frame() {
@@ -285,8 +339,25 @@ function initMast() {
       r.scale.setScalar(0.3 + k * 4.5); r.material.opacity = (1 - k) * 0.75;
     });
     points.rotation.y = t * 0.03;
-    camera.position.z = 14.5 - scrollP * P.scrollPush * 1.6; camera.position.y = 0.6 + scrollP * 2.6;
-    camera.lookAt(mast.position.x * 0.45, 0.7 + scrollP * 2.2, 0);
+    // TV idle float + live screen
+    tv.position.y += Math.sin(t * 0.9) * 0.0016;
+    if (frameN++ % 3 === 0) drawScreen(t);
+
+    // camera path: phase 1 = small push toward mast, phase 2 = fly into the TV screen
+    const s1 = smooth(0, 0.3, scrollP), s2 = easeInOut(smooth(0.26, 0.9, scrollP));
+    basePos.set(0, 0.6 + s1 * 0.8, 14.5 - s1 * 2.2 * (P.scrollPush / 4.6));
+    baseLook.set(mast.position.x * 0.45, 0.7 + s1 * 0.6, 0);
+    screen.getWorldPosition(sp);
+    nrm.set(0, 0, 1).applyQuaternion(tv.quaternion);
+    const half = THREE.MathUtils.degToRad(camera.fov / 2), sw = SW * tv.scale.x, sh = SH * tv.scale.y;
+    const dist = Math.min((sh / 2) / Math.tan(half), (sw / 2) / (Math.tan(half) * camera.aspect)) * 0.9;
+    tgtPos.copy(sp).addScaledVector(nrm, dist);
+    camera.position.lerpVectors(basePos, tgtPos, s2);
+    camera.position.y += Math.sin(s2 * Math.PI) * 1.4;           // arc up while flying
+    look.lerpVectors(baseLook, sp, s2);
+    camera.lookAt(look);
+    camera.rotation.z += Math.sin(s2 * Math.PI) * 0.12;            // slight banking roll
+    bloom.strength = P.bloomStrength * (1 - smooth(0.2, 0.55, scrollP) * 0.85); // keep the screen readable up close
     composer.render();
   }
   frame();
@@ -421,11 +492,25 @@ function initScroll() {
     gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
     $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const el = $(a.getAttribute('href')); if (el) { e.preventDefault(); lenis.scrollTo(el, { offset: 0 }); } }));
   }
-  // hero camera push-in + layers drift on scroll
-  ScrollTrigger.create({ trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true,
-    onUpdate: (s) => Mast.setScroll && Mast.setScroll(s.progress) });
-  gsap.to('.hero-copy', { yPercent: -30, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
-  gsap.to('.outline-word', { xPercent: -18, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
+  // hero is pinned while the camera flies from the mast into the TV, then static, then About
+  const heroCopy = $('.hero-copy'), outline = $('.outline-word'), flash = $('#tv-flash'), hudFrame = $('.hud-frame'), cue = $('.scroll-cue');
+  const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  let flashed = false;
+  ScrollTrigger.create({ trigger: '#hero', start: 'top top', end: reduceMotion ? '+=1' : '+=190%', pin: true, scrub: true, anticipatePin: 1,
+    onUpdate: (s) => {
+      const p = s.progress;
+      Mast.setScroll && Mast.setScroll(reduceMotion ? 0 : p);
+      const c = sm(0, 0.28, p);
+      heroCopy.style.opacity = 1 - c; heroCopy.style.transform = `translateY(${-c * 80}px)`;
+      outline.style.transform = `translateX(${-p * 30}%)`;
+      hudFrame.style.opacity = 1 - sm(0.5, 0.8, p); cue.style.opacity = 1 - c;
+      const f = sm(0.84, 0.92, p);                                 // static burst as we "enter" the screen...
+      flash.style.opacity = f;
+      flash.style.setProperty('--noise', 1 - sm(0.94, 1, p));      // ...then the snow clears to black, About scrolls in
+      flash.style.setProperty('--collapse', 1 - sm(0.92, 0.99, p));
+      if (f > 0.5 && !flashed) { flashed = true; Sound.tear(); Sound.dive(); }
+      if (p < 0.8) flashed = false;
+    } });
 
   // mouse parallax (4 layers, each with its own depth)
   const layers = $$('#hero [data-depth]');
@@ -449,10 +534,29 @@ function initScroll() {
       onEnter: () => gsap.to(o, { v: end, duration: 2, ease: 'power2.out', onUpdate: () => { el.textContent = o.v.toFixed(dec) + suf; } }) });
   });
 
-  // HUD section label + underwater sound on section change
+  // HUD section label + underwater sound + TV "channel change" on section change
   let lastSec = '';
+  const chan = $('#channel'), chanLabel = $('#channel-label');
+  function channelChange(label) {
+    if (reduceMotion) return;
+    chanLabel.textContent = 'CH ' + label;
+    gsap.killTweensOf(chan);
+    gsap.timeline()
+      .set(chan, { opacity: 0, '--bands': 0 })
+      .to(chan, { opacity: 0.85, '--bands': 1, duration: 0.09, ease: 'steps(3)' })
+      .to(chan, { opacity: 0, '--bands': 0, duration: 0.32, ease: 'power2.in' });
+  }
   $$('[data-sec]').forEach((s) => ScrollTrigger.create({ trigger: s, start: 'top 50%', end: 'bottom 50%',
-    onToggle: (st) => { if (st.isActive && s.dataset.sec !== lastSec) { lastSec = s.dataset.sec; const h = $('#hud-sec'); h.dataset.final = 'SEC ' + lastSec; scramble(h, 0.5); Sound.dive(); } } }));
+    onToggle: (st) => { if (st.isActive && s.dataset.sec !== lastSec) {
+      const first = !lastSec; lastSec = s.dataset.sec;
+      const h = $('#hud-sec'); h.dataset.final = 'SEC ' + lastSec; scramble(h, 0.5); Sound.dive();
+      if (!first && s.id !== 'about') channelChange(lastSec);       // About already gets the TV dive
+    } } }));
+
+  // section headings switch on like a CRT (thin line -> full picture)
+  $$('.sec-head h2, .huge').forEach((h) => gsap.fromTo(h, { scaleY: 0.02, scaleX: 1.15, filter: 'brightness(4)', opacity: 0.2 },
+    { scaleY: 1, scaleX: 1, filter: 'brightness(1)', opacity: 1, duration: 0.55, ease: 'expo.out', transformOrigin: '50% 50%',
+      scrollTrigger: { trigger: h, start: 'top 85%', toggleActions: 'play none none reverse' } }));
 }
 
 function initHud() {
