@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jane Ho Jing Ying — Computer Science · Builder · Designer</title>
+<meta name="description" content="Portfolio of Jane Ho Jing Ying — Computer Science undergraduate at UTS, full-stack web developer, UI/UX designer and hackathon winner from Sarawak, Malaysia.">
+<meta property="og:title" content="Jane Ho Jing Ying — Portfolio">
+<meta property="og:description" content="Computer Science · Full-stack web · UI/UX · IoT hackathons. Sibu, Sarawak.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+</head>
+<body>
+
+<!-- ============ BOOT LOADER ============ -->
+<div id="loader" aria-hidden="true">
+  <pre id="boot"></pre>
+  <div class="load-bar"><span id="load-fill"></span></div>
+  <div id="load-pct">000%</div>
+</div>
+
+<!-- ============ CHROME / HUD ============ -->
+<div class="grain"></div>
+<div class="scanlines"></div>
+<header class="topbar">
+  <a href="#top" class="logo"><span data-scramble>JANE HO</span><sup>©27</sup></a>
+  <nav>
+    <a href="#about" data-scramble>About</a>
+    <a href="#experience" data-scramble>Experience</a>
+    <a href="#achievements" data-scramble>Achievements</a>
+    <a href="#works" data-scramble>Works</a>
+    <a href="#contact" data-scramble>Contact</a>
+  </nav>
+  <button id="sound" class="pill" aria-pressed="false" title="Toggle sound">SOUND <b>OFF</b></button>
+</header>
+<div class="hud-side left"><span>LAT 2.2870° N</span><span>LNG 111.8300° E</span><span>SIBU · SARAWAK</span></div>
+<div class="hud-side right"><span id="hud-sec">SEC 00 / HERO</span><span id="hud-fps">FPS --</span><span id="hud-time">--:--:--</span></div>
+
+<main id="top">
+
+<!-- ============ HERO (4-layer parallax) ============ -->
+<section id="hero" class="hero" data-sec="00 / HERO">
+  <div class="layer l0" data-depth="0.04"><div class="grid-floor"></div></div>
+  <div class="layer l1" data-depth="0.10"><div class="outline-word">BUILD·DESIGN·REPEAT</div></div>
+  <canvas id="mast" class="layer l2" aria-label="Animated 3D signal tower"></canvas>
+  <div class="layer l3 hero-copy" data-depth="0.22">
+    <p class="kicker mono">[ PORTFOLIO / 2026—27 ] <span class="blink">●</span> OPEN FOR INTERNSHIP · FEB 2027</p>
+    <h1 class="hero-title"><span data-scramble-auto>JANE HO</span><span class="red" data-scramble-auto>JING YING</span></h1>
+    <p class="hero-sub">Computer Science @ UTS — I design interfaces, build full-stack web apps and wire IoT ideas into working prototypes.</p>
+    <div class="hero-tags mono">
+      <span>FULL-STACK WEB</span><span>UI / UX</span><span>IOT</span><span>3D · GAMES</span>
+    </div>
+  </div>
+  <div class="layer l4 hud-frame" data-depth="0.3">
+    <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+    <div class="reticle"></div>
+    <div class="hud-label mono">NODE_JHO // SIGNAL STABLE</div>
+  </div>
+  <a class="scroll-cue mono" href="#about">SCROLL <span>↓</span></a>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about" class="sec about" data-sec="01 / ABOUT">
+  <div class="sec-head"><span class="num mono">01</span><h2 data-scramble-view>ABOUT ME</h2></div>
+  <div class="about-grid">
+    <figure class="ph tall" data-src="photos/portrait.jpg" data-label="PHOTO 1 — Your portrait (half body, looking at camera, plain or dark background)"></figure>
+    <div class="about-copy reveal">
+      <p class="lead">Hi, I'm <b>Jane</b> — a final-year Computer Science student at the <b>University of Technology Sarawak</b>, born and raised in Sarawak.</p>
+      <p>I like turning messy real-world problems into products people actually enjoy using. My final-year project <b>Re:Play</b> is a circular-economy marketplace for collectible toys and spare parts; outside class I chase hackathons, build IoT gadgets, run a cookie business and lead student-council events.</p>
+      <p>I'm looking for a <b class="red">6-month internship from February 2027</b> in software development, UI/UX or anything where I can ship real things.</p>
+      <div class="skills mono">
+        <div><h4>WEB</h4><p>JavaScript · React · Vite · Tailwind · HTML/CSS · Node.js · Express · REST</p></div>
+        <div><h4>DATA & CLOUD</h4><p>Firebase Firestore · Firebase Auth</p></div>
+        <div><h4>DESIGN · 3D</h4><p>Figma · Godot · 3D modelling · Three.js</p></div>
+        <div><h4>LANGUAGES</h4><p>English · Bahasa Malaysia · Mandarin · Cantonese · Japanese (N4)</p></div>
+      </div>
+    </div>
+    <figure class="ph wide" data-src="photos/candid.jpg" data-label="PHOTO 2 — You in action (coding, presenting or at a hackathon)"></figure>
+  </div>
+  <div class="stats">
+    <div class="stat"><b data-count="3.40" data-dec="2">0</b><span>CGPA</span></div>
+    <div class="stat"><b data-count="13" data-suffix="+">0</b><span>HACKATHONS & COMPETITIONS</span></div>
+    <div class="stat"><b data-count="50">0</b><span>STUDENT COUNCIL EVENTS</span></div>
+    <div class="stat"><b data-count="650" data-suffix="%">0</b><span>RETURN · UTS3 CLOTHING</span></div>
+    <div class="stat"><b data-count="5">0</b><span>LANGUAGES SPOKEN</span></div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee" aria-hidden="true"><div class="track">
+  <span>DESIGN.</span><span class="o">CODE.</span><span>SHIP.</span><span class="o">REPEAT.</span><span>DESIGN.</span><span class="o">CODE.</span><span>SHIP.</span><span class="o">REPEAT.</span>
+</div></div>
+
+<!-- ============ EXPERIENCE ============ -->
+<section id="experience" class="sec exp" data-sec="02 / EXPERIENCE">
+  <div class="sec-head"><span class="num mono">02</span><h2 data-scramble-view>EXPERIENCE</h2></div>
+  <ol class="timeline">
+    <li class="reveal">
+      <div class="t-date mono">2026</div>
+      <div class="t-body"><h3>Marketing Leader</h3><p class="org mono">UTS3 CLOTHING BRAND · STUDENT COUNCIL UTS</p>
+        <p>One of five people running the student-council clothing brand — marketing content, designs, stock ordering and supplier liaison. <b class="red">~650% return on stock cost in six months.</b></p></div>
+      <figure class="ph mini" data-src="photos/uts3.jpg" data-label="PHOTO 3 — UTS3 clothing / booth"></figure>
+    </li>
+    <li class="reveal">
+      <div class="t-date mono">2026 — NOW</div>
+      <div class="t-body"><h3>Founder</h3><p class="org mono">CRUMBS COOKIES</p>
+        <p>Started and run a cookie business at university, selling as a vendor at campus events.</p></div>
+      <figure class="ph mini" data-src="photos/crumbs.jpg" data-label="PHOTO 4 — Crumbs Cookies product or stall"></figure>
+    </li>
+    <li class="reveal">
+      <div class="t-date mono">2025</div>
+      <div class="t-body"><h3>Part-Time Arduino Tutor</h3><p class="org mono">WOODLAND INTERNATIONAL SCHOOL</p>
+        <p>Taught high-school students to build and program Arduino electronics projects.</p></div>
+      <figure class="ph mini" data-src="photos/arduino.jpg" data-label="PHOTO 5 — Arduino class / kit"></figure>
+    </li>
+    <li class="reveal">
+      <div class="t-date mono">2023</div>
+      <div class="t-body"><h3>Freelance Web Developer</h3><p class="org mono">SIBU DEAL</p>
+        <p>Designed, built and delivered a company website for a paying client in my first year of degree.</p></div>
+      <figure class="ph mini" data-src="photos/sibudeal.jpg" data-label="PHOTO 6 — Sibu Deal website screenshot"></figure>
+    </li>
+  </ol>
+
+  <h3 class="sub-head mono">// LEADERSHIP & COMMUNITY</h3>
+  <div class="lead-grid">
+    <article class="card reveal"><span class="mono tag">2026</span><h4>Corporate Communication & Multimedia</h4><p>Student Council UTS — committee member of 50 council events.</p></article>
+    <article class="card reveal"><span class="mono tag">2026</span><h4>Organising Chairman</h4><p>“You Make Me Wonder” Gender Awareness Campaign — hundreds of student participants.</p></article>
+    <article class="card reveal"><span class="mono tag">2026</span><h4>UTS Student Representative</h4><p>Konvensyen Kenegaraan Malaysia MADANI (MPP IPT Negeri), Perak.</p></article>
+    <article class="card reveal"><span class="mono tag">2024</span><h4>Conservation Volunteer</h4><p>SEATRU, Chagar Hutang Turtle Sanctuary, Redang Island.</p></article>
+    <article class="card reveal"><span class="mono tag">2020 — 25</span><h4>Club Leadership</h4><p>Treasurer, RISE Club · President, Music Club · President, Leo Club.</p></article>
+    <figure class="ph card-ph reveal" data-src="photos/council.jpg" data-label="PHOTO 7 — Student council / event group photo"></figure>
+  </div>
+</section>
+
+<!-- ============ ACHIEVEMENTS ============ -->
+<section id="achievements" class="sec ach" data-sec="03 / ACHIEVEMENTS">
+  <div class="sec-head"><span class="num mono">03</span><h2 data-scramble-view>ACHIEVEMENTS</h2></div>
+  <div class="ach-list">
+    <article class="ach-row reveal">
+      <span class="rank">WINNER</span>
+      <div><h3 data-scramble-hover>Singapore–Sarawak AI Design Hackathon 2025</h3><p class="mono">INTERNATIONAL LEVEL</p></div>
+      <figure class="ph thumb" data-src="photos/ach-ssaihack.jpg" data-label="PHOTO 8 — SG–Sarawak AI Hackathon (trophy / team)"></figure>
+    </article>
+    <article class="ach-row reveal">
+      <span class="rank">CHAMPION</span>
+      <div><h3 data-scramble-hover>Code Fusion 2023</h3><p>IoT conservation system that detects sea-turtle nesting and sends real-time predator alerts to protect the eggs.</p></div>
+      <figure class="ph thumb" data-src="photos/ach-codefusion.jpg" data-label="PHOTO 9 — Code Fusion 2023"></figure>
+    </article>
+    <article class="ach-row reveal">
+      <span class="rank">1ST RUNNER-UP</span>
+      <div><h3 data-scramble-hover>HACKWKND 2025</h3><p>AgriQuest — a gamified IoT farming kit and app that makes STEM fun through agriculture.</p></div>
+      <figure class="ph thumb" data-src="photos/ach-hackwknd.jpg" data-label="PHOTO 10 — HACKWKND 2025"></figure>
+    </article>
+    <article class="ach-row reveal">
+      <span class="rank">1ST RUNNER-UP</span>
+      <div><h3 data-scramble-hover>English Podcast Competition 2026</h3><p class="mono">UTS</p></div>
+      <figure class="ph thumb" data-src="photos/ach-podcast.jpg" data-label="PHOTO 11 — Podcast competition"></figure>
+    </article>
+    <article class="ach-row reveal">
+      <span class="rank">FINALIST</span>
+      <div><h3 data-scramble-hover>Shell Selamat Sampai Varsity Challenge 2025</h3><p>AniDetect — IoT highway animal-movement detection linked to car systems to prevent wildlife accidents.</p></div>
+      <figure class="ph thumb" data-src="photos/ach-sssvc.jpg" data-label="PHOTO 12 — Shell SSSVC finals"></figure>
+    </article>
+    <article class="ach-row reveal">
+      <span class="rank">FINALIST</span>
+      <div><h3 data-scramble-hover>TechFrontier Explorer Competition 2026</h3><p>MedTech — smart first-aid kit pairing an IoT ECG monitor with health-support software.</p></div>
+      <figure class="ph thumb" data-src="photos/ach-techfrontier.jpg" data-label="PHOTO 13 — TechFrontier Explorer"></figure>
+    </article>
+  </div>
+  <p class="also mono">ALSO COMPETED — NASA Space Apps Challenge 2025 & 2026 · Great Malaysia AI Hackathon 2025 (AWS) · SMD IC Design Make-A-Thon 2025 · FinTech OneWallet Wall Street 3.0 2026 · HACKWKND 2026 · Game Jam 2025</p>
+</section>
+
+<!-- ============ WORKS (shader transition) ============ -->
+<section id="works" class="sec works" data-sec="04 / WORKS">
+  <div class="sec-head"><span class="num mono">04</span><h2 data-scramble-view>SELECTED WORKS</h2></div>
+  <div class="works-stage">
+    <div class="works-view">
+      <canvas id="works-gl" aria-hidden="true"></canvas>
+      <div class="works-hud mono"><span id="w-idx">01 / 06</span><span>DRAG · ARROWS · CLICK</span></div>
+    </div>
+    <div class="works-info">
+      <div class="w-nav"><button id="w-prev" class="pill" aria-label="Previous project">← PREV</button><button id="w-next" class="pill" aria-label="Next project">NEXT →</button></div>
+      <p class="mono w-year" id="w-year">2026</p>
+      <h3 id="w-title">Re:Play</h3>
+      <p id="w-desc"></p>
+      <p class="mono w-stack" id="w-stack"></p>
+      <a id="w-link" class="pill" href="#" target="_blank" rel="noopener">VIEW PROJECT ↗</a>
+    </div>
+  </div>
+  <ol class="works-list mono" id="works-list"></ol>
+</section>
+
+<!-- ============ EDUCATION ============ -->
+<section class="sec edu" data-sec="05 / EDUCATION">
+  <div class="sec-head"><span class="num mono">05</span><h2 data-scramble-view>EDUCATION</h2></div>
+  <div class="edu-grid">
+    <div class="card reveal"><span class="mono tag">2023 — 2026</span><h4>University of Technology Sarawak</h4><p>Bachelor of Computer Science (Hons) · CGPA 3.40</p></div>
+    <div class="card reveal"><span class="mono tag">2021</span><h4>SMK Lutong, Miri</h4><p>SPM · 8A 1B</p></div>
+    <figure class="ph card-ph reveal" data-src="photos/uts.jpg" data-label="PHOTO 14 — You at UTS campus"></figure>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact" class="sec contact" data-sec="06 / CONTACT">
+  <p class="mono kicker">[ 06 / CONTACT ]</p>
+  <h2 class="huge"><span data-scramble-view>LET'S BUILD</span><br><span class="red" data-scramble-view>SOMETHING.</span></h2>
+  <div class="contact-links">
+    <a class="pill big" href="mailto:janehjy1230@gmail.com">EMAIL ME ↗</a>
+    <a class="pill big" href="https://github.com/ja638amne" target="_blank" rel="noopener">GITHUB ↗</a>
+    <a class="pill big" href="#" data-todo="linkedin" target="_blank" rel="noopener">LINKEDIN ↗</a>
+  </div>
+  <footer class="mono">© 2026 JANE HO JING YING · SIBU, SARAWAK · BUILT WITH THREE.JS, GSAP & WEB AUDIO</footer>
+</section>
+</main>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
