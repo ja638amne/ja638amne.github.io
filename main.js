@@ -602,16 +602,15 @@ function initTransitions() {
   const rnd = gsap.utils.random;
 
   // 1. every section rises like a shutter; the one you leave sinks into the dark
-  $$('main > .sec:not(.hero), .marquee').forEach((sec) => {
+  $$('main > .sec:not(.hero)').forEach((sec) => {
     gsap.fromTo(sec, { clipPath: 'inset(12% 5% 0% 5% round 40px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
       scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 12%', scrub: true } });
     if (sec.classList.contains('sec')) gsap.fromTo(sec, { '--dim': 0 }, { '--dim': 0.75, ease: 'none',
       scrollTrigger: { trigger: sec, start: 'bottom 75%', end: 'bottom top', scrub: true } });
   });
 
-  // 2. marquee leans with scroll speed
-  const mq = $('.marquee'), skew = gsap.quickTo(mq, 'skewY', { duration: 0.4, ease: 'power3' });
-  ScrollTrigger.create({ onUpdate: (s) => skew(gsap.utils.clamp(-7, 7, s.getVelocity() / -250)) });
+  // 2. signal cable: About -> routing node -> Experience, drawn by scroll
+  initCable();
 
   // 3. about: photo boxes glitch in, stats pop in
   $$('#about .ph').forEach((ph) => gsap.timeline({ scrollTrigger: { trigger: ph, start: 'top 80%' } })
@@ -667,6 +666,41 @@ function initTransitions() {
     { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1, ease: 'none', stagger: { each: 0.02, from: 'random' },
       scrollTrigger: { trigger: '#contact', start: 'top 90%', end: 'top 15%', scrub: 0.8 } });
   gsap.from('.contact-links .pill', { y: 50, opacity: 0, stagger: 0.1, duration: 0.8, ease: 'back.out(2)', scrollTrigger: { trigger: '.contact-links', start: 'top 92%' } });
+}
+
+function initCable() {
+  const box = $('.cable-link'); if (!box) return;
+  const ghost = $('.cable-ghost', box), live = $('.cable-live', box), pulse = $('.cable-pulse', box);
+  const node = $('.cable-node', box), tOut = $('.t-out', box), tIn = $('.t-in', box);
+  let L = 1, p = 0, nodeLit = false;
+  // the cable ends exactly on the Experience timeline line (desktop) or its section number (mobile)
+  const target = () => { const t = $('#experience .tl-progress'); return t && t.offsetParent ? t : $('#experience .sec-head .num'); };
+  function build() {
+    const w = box.clientWidth, h = box.clientHeight, x0 = innerWidth * 0.06 + 5, xn = w * (innerWidth < 900 ? 0.62 : 0.72), yn = h * 0.42;
+    const tr = target().getBoundingClientRect(), br = box.getBoundingClientRect();
+    const yEnd = Math.max(h, tr.top - br.top), xEnd = Math.max(8, tr.left - br.left + 1);
+    const d = `M ${x0} 0 C ${x0} ${h * 0.24}, ${xn} ${h * 0.1}, ${xn} ${yn} S ${x0} ${h * 0.68}, ${x0} ${h * 0.9} L ${xEnd} ${yEnd}`;
+    ghost.setAttribute('d', d); live.setAttribute('d', d);
+    L = live.getTotalLength();
+    live.style.strokeDasharray = L;
+    node.style.left = xn + 'px'; node.style.top = yn + 'px';
+    draw();
+  }
+  function draw() {
+    live.style.strokeDashoffset = L * (1 - p);
+    const pt = live.getPointAtLength(L * p);
+    pulse.style.transform = `translate(${pt.x}px, ${pt.y}px)`;
+    pulse.style.opacity = p > 0.002 && p < 0.998 ? 1 : 0;
+    tOut.classList.toggle('lit', p > 0.02);
+    tIn.classList.toggle('lit', p > 0.97);
+    const lit = p > 0.36;
+    if (lit !== nodeLit) { nodeLit = lit; node.classList.toggle('lit', lit); if (lit) Sound.blip(880); }
+  }
+  build();
+  ScrollTrigger.addEventListener('refresh', build);
+  if (reduceMotion) { p = 1; draw(); return; }
+  ScrollTrigger.create({ trigger: box, start: 'top 75%', endTrigger: target(), end: 'top 62%', scrub: 0.4,
+    onUpdate: (s) => { p = s.progress; draw(); } });
 }
 
 function initHud() {

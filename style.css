@@ -121,10 +121,6 @@ b{font-weight:700}
 .stat b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(40px,5vw,78px);line-height:1;color:var(--red)}
 .stat span{font-family:var(--mono);font-size:10px;color:var(--dim)}
 
-.marquee{overflow:hidden;border-top:1px solid var(--line);padding:3vh 0;background:var(--bg2)}
-.marquee .track{display:flex;gap:4vw;white-space:nowrap;width:max-content;animation:mq 22s linear infinite;font-family:var(--display);font-size:clamp(50px,8vw,120px);line-height:1}
-.marquee .o{color:transparent;-webkit-text-stroke:1px var(--red)}
-@keyframes mq{to{transform:translateX(-50%)}}
 
 /* experience */
 .timeline{list-style:none;border-left:1px solid var(--line);margin-left:8px}
@@ -178,7 +174,6 @@ b{font-weight:700}
 
 /* ---------- section transitions ---------- */
 .sec::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--dim,0);pointer-events:none;z-index:8}
-.marquee{will-change:transform}
 
 /* experience: horizontal film-strip (desktop) */
 .h-hint{margin-left:auto;font-size:11px;color:var(--dim)}
@@ -223,6 +218,22 @@ b{font-weight:700}
 
 .timeline .ph.mini img{object-position:50% 38%}
 
+/* signal cable between About and Experience */
+.cable-link{position:relative;z-index:5;pointer-events:none;height:70vh;min-height:420px;overflow:visible;background:linear-gradient(var(--bg),var(--bg2) 60%,var(--bg))}
+.cable-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cable-ghost{fill:none;stroke:rgba(255,255,255,.12);stroke-width:1.5;stroke-dasharray:4 8}
+.cable-live{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--red)) drop-shadow(0 0 16px rgba(255,35,64,.6))}
+.cable-pulse{position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,35,64,.45),0 0 26px 8px var(--red);pointer-events:none;will-change:transform}
+.cable-tag{position:absolute;left:6vw;font-size:12px;letter-spacing:.12em;color:var(--dim);padding-left:22px}
+.cable-tag em{display:block;font-style:normal;font-size:10px;color:var(--red);margin-top:4px;opacity:.7}
+.cable-tag.t-out{top:4vh}.cable-tag.t-in{bottom:4vh}
+.cable-tag.lit{color:#fff}
+.cable-node{position:absolute;transform:translate(-50%,-50%);border:1px solid var(--line);background:#0c0c10;padding:14px 18px 14px 40px;font-size:12px;letter-spacing:.14em;color:var(--dim);transition:color .3s,border-color .3s,box-shadow .3s;white-space:nowrap}
+.cable-node i{position:absolute;left:16px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#333;transition:background .3s,box-shadow .3s}
+.cable-node em{display:block;font-style:normal;font-size:10px;margin-top:4px;opacity:.6}
+.cable-node.lit{color:#fff;border-color:var(--red);box-shadow:var(--glow)}
+.cable-node.lit i{background:var(--red);box-shadow:0 0 12px var(--red);animation:pulse 1.2s ease-in-out infinite}
+
 /* contact letters */
 .split .ch{display:inline-block;will-change:transform}
 
@@ -261,5 +272,5 @@ b{font-weight:700}
   .reticle{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .grain,.marquee .track,.grid-floor,.reticle{animation:none}
+  .grain,.grid-floor,.reticle{animation:none}
 }
