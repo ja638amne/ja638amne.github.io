@@ -524,7 +524,7 @@ function initScroll() {
   // reveals
   $$('.reveal').forEach((el) => gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
   $$('[data-scramble-view]').forEach((el) => ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: () => scramble(el, 1.1) }));
-  $$('.ph').forEach((el) => gsap.from(el, { clipPath: 'inset(0 0 100% 0)', duration: 1.2, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
+  $$('.ph').filter((el) => !el.closest('#about') && !el.classList.contains('flip')).forEach((el) => gsap.from(el, { clipPath: 'inset(0 0 100% 0)', duration: 1.2, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
 
   // counters
   $$('[data-count]').forEach((el) => {
@@ -554,9 +554,86 @@ function initScroll() {
     } } }));
 
   // section headings switch on like a CRT (thin line -> full picture)
-  $$('.sec-head h2, .huge').forEach((h) => gsap.fromTo(h, { scaleY: 0.02, scaleX: 1.15, filter: 'brightness(4)', opacity: 0.2 },
+  initTransitions();
+  $$('.sec-head h2').forEach((h) => gsap.fromTo(h, { scaleY: 0.02, scaleX: 1.15, filter: 'brightness(4)', opacity: 0.2 },
     { scaleY: 1, scaleX: 1, filter: 'brightness(1)', opacity: 1, duration: 0.55, ease: 'expo.out', transformOrigin: '50% 50%',
       scrollTrigger: { trigger: h, start: 'top 85%', toggleActions: 'play none none reverse' } }));
+}
+
+/* =========================================================
+   PER-SECTION SCROLL TRANSITIONS
+   ========================================================= */
+function initTransitions() {
+  if (reduceMotion) { $$('.flip, .timeline li').forEach((e) => e.classList.add('on')); return; }
+  const desktop = matchMedia('(min-width: 901px)').matches;
+  const rnd = gsap.utils.random;
+
+  // 1. every section rises like a shutter; the one you leave sinks into the dark
+  $$('main > .sec:not(.hero), .marquee').forEach((sec) => {
+    gsap.fromTo(sec, { clipPath: 'inset(12% 5% 0% 5% round 40px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
+      scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 12%', scrub: true } });
+    if (sec.classList.contains('sec')) gsap.fromTo(sec, { '--dim': 0 }, { '--dim': 0.75, ease: 'none',
+      scrollTrigger: { trigger: sec, start: 'bottom 75%', end: 'bottom top', scrub: true } });
+  });
+
+  // 2. marquee leans with scroll speed
+  const mq = $('.marquee'), skew = gsap.quickTo(mq, 'skewY', { duration: 0.4, ease: 'power3' });
+  ScrollTrigger.create({ onUpdate: (s) => skew(gsap.utils.clamp(-7, 7, s.getVelocity() / -250)) });
+
+  // 3. about: photo boxes glitch in, stats pop in
+  $$('#about .ph').forEach((ph) => gsap.timeline({ scrollTrigger: { trigger: ph, start: 'top 80%' } })
+    .fromTo(ph, { clipPath: 'inset(0 100% 0 0)', x: -30 }, { clipPath: 'inset(0 0% 0 0)', x: 0, duration: 0.5, ease: 'steps(6)' })
+    .fromTo(ph, { filter: 'hue-rotate(90deg) saturate(4)' }, { filter: 'none', duration: 0.4 }, '<0.3'));
+  gsap.from('.stat', { y: 60, opacity: 0, rotateX: -60, stagger: 0.08, duration: 0.8, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.stats', start: 'top 85%' } });
+  gsap.from('.skills > div', { x: 40, opacity: 0, stagger: 0.07, duration: 0.6, ease: 'power3.out', scrollTrigger: { trigger: '.skills', start: 'top 85%' } });
+
+  // 4. experience: pinned horizontal film-strip with a red progress line
+  if (desktop) {
+    const track = $('.timeline'), wrap = $('.h-wrap'), bar = $('.tl-progress span'), items = $$('.timeline li.t-item');
+    const dist = () => Math.max(0, track.scrollWidth - wrap.clientWidth + innerWidth * 0.06);
+    const tween = gsap.to(track, { x: () => -dist(), ease: 'none',
+      scrollTrigger: { trigger: '.exp-pin', start: 'top top', end: () => '+=' + dist() * 1.2, pin: true, scrub: 0.6, invalidateOnRefresh: true,
+        onUpdate: (s) => { bar.style.transform = `scaleX(${s.progress})`; light(); } } });
+    let lit = -1;
+    function light() { // the card nearest the 40% line of the screen is "on air"
+      let best = 0, bd = Infinity;
+      items.forEach((li, i) => { const r = li.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - innerWidth * 0.4); if (d < bd) { bd = d; best = i; } });
+      if (best !== lit) { lit = best; items.forEach((li, i) => li.classList.toggle('on', i === best)); Sound.blip(660); }
+    }
+    light();
+    void tween;
+  } else {
+    $$('.timeline li').forEach((li) => { li.classList.add('on'); gsap.from(li, { x: -40, opacity: 0, duration: 0.8, scrollTrigger: { trigger: li, start: 'top 85%' } }); });
+  }
+
+  // 5. flip cards (leadership + education)
+  ScrollTrigger.batch('.flip', { start: 'top 88%', once: true,
+    onEnter: (b) => gsap.fromTo(b, { rotateX: -85, opacity: 0, y: 40 }, { rotateX: 0, opacity: 1, y: 0, duration: 1, stagger: 0.09, ease: 'expo.out' }) });
+  gsap.set('.flip', { opacity: 0 });
+
+  // 6. achievements: stacking deck — earlier cards shrink and dim as the next one lands on top
+  const rows = $$('.ach-row');
+  rows.forEach((row, i) => {
+    gsap.from(row, { y: 120, rotateZ: i % 2 ? 2 : -2, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: row, start: 'top 95%' } });
+    const next = rows[i + 1]; if (!next) return;
+    gsap.to(row, { scale: 0.9 + i * 0.01, filter: 'brightness(.45)', ease: 'none',
+      scrollTrigger: { trigger: next, start: 'top 85%', end: 'top 20%', scrub: true } });
+  });
+
+  // 7. works: the viewer tilts up from lying flat, info slides in
+  gsap.fromTo('.works-view', { rotateX: 58, scale: 0.78, y: 120, filter: 'brightness(.25)' },
+    { rotateX: 0, scale: 1, y: 0, filter: 'brightness(1)', ease: 'none', scrollTrigger: { trigger: '.works-stage', start: 'top bottom', end: 'top 25%', scrub: true } });
+  gsap.fromTo('.works-info', { x: 160, opacity: 0 }, { x: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.works-stage', start: 'top 85%', end: 'top 35%', scrub: true } });
+  gsap.from('#works-list li', { y: 30, opacity: 0, stagger: 0.05, scrollTrigger: { trigger: '#works-list', start: 'top 92%' } });
+
+  // 8. contact: scattered letters assemble as you scroll
+  $$('.split').forEach((el) => {
+    el.innerHTML = [...el.textContent].map((c) => (c === ' ' ? ' ' : `<span class="ch">${c}</span>`)).join('');
+  });
+  gsap.fromTo('.split .ch', { x: () => rnd(-500, 500), y: () => rnd(-350, 250), rotate: () => rnd(-120, 120), scale: () => rnd(0.3, 2), opacity: 0 },
+    { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1, ease: 'none', stagger: { each: 0.02, from: 'random' },
+      scrollTrigger: { trigger: '#contact', start: 'top 90%', end: 'top 15%', scrub: 0.8 } });
+  gsap.from('.contact-links .pill', { y: 50, opacity: 0, stagger: 0.1, duration: 0.8, ease: 'back.out(2)', scrollTrigger: { trigger: '.contact-links', start: 'top 92%' } });
 }
 
 function initHud() {
@@ -607,7 +684,7 @@ async function boot() {
   await done;
   initScroll(); initHud(); bindScramble(); initDebug();
   gsap.to('#loader', { yPercent: -100, duration: reduceMotion ? 0.01 : 0.9, ease: 'power4.inOut', delay: 0.15,
-    onComplete: () => { $('#loader').remove(); document.body.classList.remove('loading'); ScrollTrigger.refresh(); } });
+    onComplete: () => { $('#loader').remove(); document.body.classList.remove('loading'); ScrollTrigger.sort(); ScrollTrigger.refresh(); } });
   $$('[data-scramble-auto]').forEach((el, i) => setTimeout(() => scramble(el, 1.3), 650 + i * 220));
   gsap.from('.hero-sub, .hero-tags, .kicker', { opacity: 0, y: 20, duration: 1, stagger: 0.1, delay: 0.9 });
 }
