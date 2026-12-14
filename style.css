@@ -218,8 +218,16 @@ b{font-weight:700}
 
 .timeline .ph.mini img{object-position:50% 38%}
 
+/* abandoned-factory backdrop (fixed, behind all content) */
+#factory{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#09090b}
+#factory canvas{position:absolute;left:0;top:0;width:100%;will-change:transform}
+#factory .fx-dust{height:100%;will-change:auto}
+#factory::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(0,0,0,.65) 100%),linear-gradient(90deg,rgba(8,8,10,.55),rgba(8,8,10,.15) 55%,rgba(8,8,10,.35))}
+main{position:relative;z-index:1}
+html{background:#09090b}
+
 /* signal cable between About and Experience */
-.cable-link{position:relative;z-index:5;pointer-events:none;height:70vh;min-height:420px;overflow:visible;background:linear-gradient(var(--bg),var(--bg2) 60%,var(--bg))}
+.cable-link{position:relative;z-index:5;pointer-events:none;height:70vh;min-height:420px;overflow:visible}
 .cable-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .cable-ghost{fill:none;stroke:rgba(255,255,255,.12);stroke-width:1.5;stroke-dasharray:4 8}
 .cable-live{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--red)) drop-shadow(0 0 16px rgba(255,35,64,.6))}
@@ -251,7 +259,7 @@ b{font-weight:700}
 .vm-screen{width:min(1100px,92vw,calc((100vh - 140px) * 16 / 9));border:1px solid var(--red);background:#000;box-shadow:0 0 80px rgba(255,35,64,.35);transform-origin:50% 50%}
 .vm-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:12px;color:var(--red);border-bottom:1px solid var(--line)}
 #video-frame{aspect-ratio:16/9}
-#video-frame iframe{width:100%;height:100%;border:0;display:block}
+#video-frame iframe,#video-frame video{width:100%;height:100%;border:0;display:block;background:#000}
 
 /* debug panel position */
 .lil-gui.root{z-index:80!important;top:70px!important}

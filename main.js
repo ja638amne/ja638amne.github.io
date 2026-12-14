@@ -3,6 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { initFactory } from './factory.js';
 
 /* =========================================================
    EDIT HERE — projects shown in the "Selected Works" slider.
@@ -13,7 +14,7 @@ const WORKS = [
   { title: 'Re:Play', year: '2026 · FINAL YEAR PROJECT', img: 'photos/work-replay.jpg',
     label: 'WORK 1 — Re:Play homepage screenshot',
     desc: 'A circular-economy marketplace for whole collectible toys and spare parts, with Want-to-Buy alerts for missing parts. Helps people repair instead of replace (SDG 12).',
-    stack: 'FIGMA · REACT · TAILWIND · NODE.JS · EXPRESS · FIREBASE · RESEND', link: '' },
+    stack: 'FIGMA · REACT · TAILWIND · NODE.JS · EXPRESS · FIREBASE · RESEND', link: '', file: 'photos/replay-demo.mp4' },
   { title: 'Shadows Left Behind', year: '2026 · INTERACTIVE WEB', img: 'photos/work-shadows.jpg',
     label: 'WORK 2 — Shadows Left Behind screenshot',
     desc: 'A bilingual hand-gesture shadow-puppet story about NASA’s Opportunity rover. Move your hand in front of the camera to become the puppeteer.',
@@ -457,8 +458,9 @@ function initWorks() {
     $('#w-year').textContent = w.year; $('#w-desc').textContent = w.desc; $('#w-stack').textContent = w.stack;
     const t = $('#w-title'); t.dataset.final = w.title; t.textContent = w.title; scramble(t, 0.6);
     const a = $('#w-link'); if (w.link) { a.href = w.link; a.style.display = ''; a.textContent = w.video ? 'OPEN ON YOUTUBE ↗' : 'VIEW PROJECT ↗'; } else a.style.display = 'none';
-    $('#w-play').style.display = w.video ? '' : 'none';
-    $('.works-view').classList.toggle('has-video', !!w.video);
+    const hasVid = !!(w.video || w.file);
+    $('#w-play').style.display = hasVid ? '' : 'none';
+    $('.works-view').classList.toggle('has-video', hasVid);
     $$('li', list).forEach((li, k) => li.classList.toggle('on', k === i));
   }
   function go(i, d) {
@@ -479,14 +481,16 @@ function initWorks() {
   canvas.addEventListener('pointerdown', (e) => { sx = e.clientX; });
   addEventListener('pointerup', (e) => { if (sx === null) return; const dx = e.clientX - sx; sx = null;
     if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-    else if (e.target === canvas) { if (WORKS[cur].video) openVideo(WORKS[cur]); else go(cur + 1, 1); } });
+    else if (e.target === canvas) { if (WORKS[cur].video || WORKS[cur].file) openVideo(WORKS[cur]); else go(cur + 1, 1); } });
 
   // in-page TV player for projects that have a video
   const modal = $('#video-modal'), frame = $('#video-frame');
   let playing = false;
   function openVideo(w) {
     playing = true;
-    frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${w.video}?autoplay=1&rel=0&modestbranding=1" title="${w.title} video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    frame.innerHTML = w.file
+      ? `<video src="${w.file}" controls autoplay playsinline preload="metadata" title="${w.title} demo video"></video>`
+      : `<iframe src="https://www.youtube-nocookie.com/embed/${w.video}?autoplay=1&rel=0&modestbranding=1" title="${w.title} video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     $('#video-title').textContent = w.title + ' — PROJECT VIDEO';
     modal.hidden = false; Sound.tear();
     gsap.fromTo('.vm-screen', { scaleY: 0.01, scaleX: 1.2, filter: 'brightness(5)' }, { scaleY: 1, scaleX: 1, filter: 'brightness(1)', duration: 0.6, ease: 'expo.out' });
@@ -504,7 +508,7 @@ function initWorks() {
   let inView = false;
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { threshold: 0.3 }).observe(canvas);
   addEventListener('keydown', (e) => { if (!inView) return; if (e.key === 'ArrowRight') go(cur + 1, 1); if (e.key === 'ArrowLeft') go(cur - 1, -1); });
-  setInterval(() => { if (inView && !busy && !playing && !document.hidden && !WORKS[cur].video) go(cur + 1, 1); }, 6500);
+  setInterval(() => { if (inView && !busy && !playing && !document.hidden && !WORKS[cur].video && !WORKS[cur].file) go(cur + 1, 1); }, 6500);
 
   function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); mat.uniforms.res.value.set(w, h); }
   resize(); addEventListener('resize', resize);
@@ -742,6 +746,7 @@ async function boot() {
   const lines = ['> boot node_jho ............ ', '> load profile.json ........ ', '> mount three.js scene ..... ', '> calibrate sensor pods .... ', '> sync works archive ....... ', '> signal established ....... '];
   const pre = $('#boot'), fill = $('#load-fill'), pct = $('#load-pct');
   const prog = { v: 0 };
+  try { initFactory({ reduceMotion }); } catch (e) { console.warn('factory backdrop unavailable', e); }
   const done = (async () => { initPlaceholders(); try { initMast(); } catch (e) { console.warn('WebGL hero unavailable', e); } try { initWorks(); } catch (e) { console.warn(e); } await document.fonts.ready; })();
   for (let i = 0; i < lines.length; i++) {
     pre.innerHTML += lines[i] + '<span class="ok">OK</span>\n';
