@@ -331,7 +331,7 @@ function initMast() {
   const clock = new THREE.Clock();
   function frame() {
     requestAnimationFrame(frame);
-    if (!visible) return;
+    if (!visible || Mast.hidden) return;
     const t = clock.getElapsedTime();
     mouse.sx += (mouse.x - mouse.sx) * 0.05; mouse.sy += (mouse.y - mouse.sy) * 0.05;
     mast.rotation.y = (reduceMotion ? 0 : t * P.autoRotate) + mouse.sx * P.mouseTilt;
@@ -533,21 +533,36 @@ function initScroll() {
   const heroCopy = $('.hero-copy'), outline = $('.outline-word'), flash = $('#tv-flash'), hudFrame = $('.hud-frame'), cue = $('.scroll-cue');
   const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
   let flashed = false;
-  ScrollTrigger.create({ trigger: '#hero', start: 'top top', end: reduceMotion ? '+=1' : '+=190%', pin: true, scrub: true, anticipatePin: 1,
+  // The pin runs DIVE + OVER viewports: the dive plays first, then About slides up over the
+  // still-pinned hero (About is pulled up by one viewport), so there is no dead black gap.
+  const DIVE = 1.9, OVER = 1, heroEl = $('#hero'), aboutEl = $('#about'), backdrop = $('#factory');
+  if (!reduceMotion) aboutEl.style.marginTop = '-100vh';
+  ScrollTrigger.create({ trigger: '#hero', start: 'top top', end: reduceMotion ? '+=1' : `+=${(DIVE + OVER) * 100}%`, pin: true, scrub: true, anticipatePin: 1,
     onUpdate: (s) => {
-      const p = s.progress;
+      const p = Math.min(1, s.progress * (DIVE + OVER) / DIVE);    // dive progress
+      const q = sm(DIVE / (DIVE + OVER), 1, s.progress);            // About arriving
       Mast.setScroll && Mast.setScroll(reduceMotion ? 0 : p);
       const c = sm(0, 0.28, p);
       heroCopy.style.opacity = 1 - c; heroCopy.style.transform = `translateY(${-c * 80}px)`;
       outline.style.transform = `translateX(${-p * 30}%)`;
       hudFrame.style.opacity = 1 - sm(0.5, 0.8, p); cue.style.opacity = 1 - c;
-      const f = sm(0.84, 0.92, p);                                 // static burst as we "enter" the screen...
+      const f = sm(0.82, 0.9, p);                                  // static burst as we "enter" the screen...
       flash.style.opacity = f;
-      flash.style.setProperty('--noise', 1 - sm(0.94, 1, p));      // ...then the snow clears to black, About scrolls in
-      flash.style.setProperty('--collapse', 1 - sm(0.92, 0.99, p));
+      flash.style.setProperty('--noise', 1 - sm(0.93, 1, p));
+      flash.style.setProperty('--collapse', 1 - sm(0.9, 0.98, p));
+      // ...the snow thins out and the TV world dissolves into the wasteland behind it
+      const out = sm(0.92, 1, p) * 0.6 + q * 0.4;
+      heroEl.style.opacity = 1 - out;
+      Mast.hidden = out > 0.995;
+      // camera "pulls out of the screen": the backdrop starts zoomed and blurred, then settles
+      if (!reduceMotion) { const z = 1 - sm(0.88, 1, p) * 0.5 - q * 0.5; backdrop.style.transform = `scale(${1 + z * 0.25})`; backdrop.style.filter = z > 0.01 ? `blur(${z * 6}px) brightness(${1 + z * 0.6})` : ''; }
       if (f > 0.5 && !flashed) { flashed = true; Sound.tear(); Sound.dive(); }
       if (p < 0.8) flashed = false;
     } });
+  // About tunes in as it rises over the fading TV (blur/over-exposure -> sharp)
+  if (!reduceMotion) gsap.fromTo('#about > *', { filter: 'blur(10px) brightness(2.2)', scale: 0.94, opacity: 0 },
+    { filter: 'blur(0px) brightness(1)', scale: 1, opacity: 1, ease: 'power2.out', stagger: 0.05,
+      scrollTrigger: { trigger: '#about', start: 'top 95%', end: 'top 15%', scrub: 0.5 } });
 
   // mouse parallax (4 layers, each with its own depth)
   const layers = $$('#hero [data-depth]');
@@ -607,7 +622,7 @@ function initTransitions() {
 
   // 1. every section rises like a shutter; the one you leave sinks into the dark
   $$('main > .sec:not(.hero)').forEach((sec) => {
-    gsap.fromTo(sec, { clipPath: 'inset(12% 5% 0% 5% round 40px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
+    if (sec.id !== 'about') gsap.fromTo(sec, { clipPath: 'inset(12% 5% 0% 5% round 40px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
       scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 12%', scrub: true } });
     if (sec.classList.contains('sec')) gsap.fromTo(sec, { '--dim': 0 }, { '--dim': 0.75, ease: 'none',
       scrollTrigger: { trigger: sec, start: 'bottom 75%', end: 'bottom top', scrub: true } });

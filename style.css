@@ -39,7 +39,7 @@ b{font-weight:700}
   animation:grain .25s steps(4) infinite;opacity:.85}
 .tv-line{position:absolute;left:0;right:0;top:50%;height:calc(100% * var(--collapse,1));transform:translateY(-50%);
   background:linear-gradient(transparent,rgba(255,35,64,.35) 45%,#fff 50%,rgba(255,35,64,.35) 55%,transparent);mix-blend-mode:screen;opacity:.6}
-.tv-osd{position:absolute;top:96px;left:6vw;color:#7dff9a;font-size:clamp(18px,2.4vw,34px);text-shadow:0 0 8px #7dff9a}
+.tv-osd{opacity:var(--noise,1);position:absolute;top:96px;left:6vw;color:#7dff9a;font-size:clamp(18px,2.4vw,34px);text-shadow:0 0 8px #7dff9a}
 #channel{position:fixed;inset:0;z-index:70;pointer-events:none;opacity:0;overflow:hidden;
   background:repeating-linear-gradient(0deg,rgba(255,35,64,calc(var(--bands,0)*.35)) 0 6px,transparent 6px 34px),rgba(8,8,10,.55)}
 #channel::before{content:""}
@@ -219,7 +219,8 @@ b{font-weight:700}
 .timeline .ph.mini img{object-position:50% 38%}
 
 /* abandoned-factory backdrop (fixed, behind all content) */
-#factory{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#09090b}
+#factory{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#09090b;transform-origin:50% 45%;will-change:transform,filter}
+#about{z-index:2;border-top:0}
 #factory canvas{position:absolute;left:0;top:0;width:100%;will-change:transform}
 #factory .fx-dust{height:100%;will-change:auto}
 #factory::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(0,0,0,.65) 100%),linear-gradient(90deg,rgba(8,8,10,.55),rgba(8,8,10,.15) 55%,rgba(8,8,10,.35))}
