@@ -736,14 +736,19 @@ function initTransitions() {
     const tween = gsap.to(track, { x: () => -dist(), ease: 'none',
       scrollTrigger: { trigger: '.exp-pin', start: 'top top', end: () => '+=' + dist() * 1.2, pin: true, scrub: 0.6, invalidateOnRefresh: true,
         onUpdate: (s) => { bar.style.transform = `scaleX(${s.progress})`; light(s.progress); } } });
-    // the "on air" line slides from the first card's centre to the last card's centre as you scroll,
-    // so the last card (which can never reach the middle of the screen) still lights up at the end
+    // each card owns an equal slice of the scroll (first card from the very start, last card at the end),
+    // and the highlight walks one card at a time toward the target, so a fast scroll never skips a card
+    let target = 0, stepT = null;
+    const show = (i) => { lit = i; items.forEach((li, k) => li.classList.toggle('on', k === i)); Sound.blip(660 + i * 80); };
+    const step = () => {
+      if (lit === target) { stepT = null; return; }
+      show(lit + Math.sign(target - lit));
+      stepT = setTimeout(step, 260);
+    };
     function light(p = 0) {
-      const c = (li) => { const r = li.getBoundingClientRect(); return r.left + r.width / 2; };
-      const line = innerWidth * (0.4 + 0.45 * p);
-      let best = 0, bd = Infinity;
-      items.forEach((li, i) => { const d = Math.abs(c(li) - line); if (d < bd) { bd = d; best = i; } });
-      if (best !== lit) { lit = best; items.forEach((li, i) => li.classList.toggle('on', i === best)); Sound.blip(660); }
+      target = Math.min(items.length - 1, Math.floor(p * items.length));
+      if (lit < 0) { show(target); return; }
+      if (!stepT && target !== lit) step();
     }
     light();
     void tween;
