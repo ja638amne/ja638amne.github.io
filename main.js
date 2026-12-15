@@ -39,7 +39,7 @@ const WORKS = [
     label: 'WORK 5 — AniDetect prototype / poster',
     desc: 'IoT highway animal-movement detection linked to car systems to warn drivers and prevent wildlife accidents.',
     stack: 'IOT · DETECTION · ROAD SAFETY', link: 'https://youtu.be/rnpedQgGNm0', video: 'rnpedQgGNm0' },
-  { title: 'MedTech', year: '2026 · TECHFRONTIER FINALIST', img: 'photos/work-medtech.jpg',
+  { title: 'MedTech', year: '2026 · TECHFRONTIER FINALIST', img: 'photos/work-medtech.jpg?v=2',
     label: 'WORK 6 — MedTech smart first-aid kit',
     desc: 'A start-up concept for a smart first-aid kit pairing an IoT ECG monitor with health-support software.',
     stack: 'IOT ECG · HEALTH SOFTWARE · START-UP PITCH', link: '', file: 'photos/medtech-demo.mp4' },
