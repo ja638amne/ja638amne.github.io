@@ -42,7 +42,7 @@ const WORKS = [
   { title: 'MedTech', year: '2026 · TECHFRONTIER FINALIST', img: 'photos/work-medtech.jpg',
     label: 'WORK 6 — MedTech smart first-aid kit',
     desc: 'A start-up concept for a smart first-aid kit pairing an IoT ECG monitor with health-support software.',
-    stack: 'IOT ECG · HEALTH SOFTWARE · START-UP PITCH', link: '' },
+    stack: 'IOT ECG · HEALTH SOFTWARE · START-UP PITCH', link: '', file: 'photos/medtech-demo.mp4' },
   { title: 'Sibu Deal', year: '2023 · FREELANCE CLIENT', img: 'photos/work-sibudeal.jpg',
     label: 'WORK 7 — Sibu Deal website screenshot',
     desc: 'Designed, built and delivered a company website for a paying client during my first year of degree.',
