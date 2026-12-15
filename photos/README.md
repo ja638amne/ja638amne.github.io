@@ -21,7 +21,7 @@ The labelled box on the site is replaced automatically. JPG is best; keep each u
 | uts.jpg | PHOTO 14: you at UTS campus |
 | work-replay.jpg | WORK 1: Re:Play homepage screenshot (wide, 16:10) |
 | work-shadows.jpg | WORK 2: Shadows Left Behind (already added) |
-| work-agriquest.jpg | WORK 3: AgriQuest kit / app |
+| work-agrionot.jpg | WORK 3: AGRIONOT app screenshot |
 | work-turtle.jpg | WORK 4: sea turtle IoT prototype |
 | work-anidetect.jpg | WORK 5: AniDetect prototype / poster |
 | work-medtech.jpg | WORK 6: MedTech smart first-aid kit |
