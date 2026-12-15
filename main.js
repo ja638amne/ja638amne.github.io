@@ -45,7 +45,7 @@ const WORKS = [
     stack: 'IOT ECG · HEALTH SOFTWARE · START-UP PITCH', link: '', file: 'photos/medtech-demo.mp4' },
   { title: 'Sibu Deal', year: '2023 · FREELANCE CLIENT', img: 'photos/work-sibudeal.jpg?v=2',
     label: 'WORK 9 — Sibu Deal website home page',
-    desc: 'Designed in Figma and built for a paying client in my first year: a local news, events and deals site for Sibu with categories, a swipeable carousel, likes, comments, saved collections and accounts.',
+    desc: 'Designed in Figma for a paying client in my first year: a local news, events and deals site for Sibu. The linked site is a showcase version rebuilt with sample content, not the actual website delivered to the client, which stays private under the client\'s privacy policy.',
     stack: 'FIGMA · HTML · CSS · JAVASCRIPT · RESPONSIVE DESIGN', link: 'https://ja638amne.github.io/sibudeal/' },
 ];
 
