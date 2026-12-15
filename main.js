@@ -113,49 +113,83 @@ function initPlaceholders() {
 /* =========================================================
    SOUND — ambient drone + "underwater" low-pass sweep
    ========================================================= */
+// Soft lo-fi ambient: slow-changing warm chord pad + light rain + sparse plucks in a reverb.
 const Sound = {
-  ctx: null, on: false, filter: null, master: null,
+  ctx: null, on: false, filter: null, master: null, verb: null, voices: [], timers: [],
+  CHORDS: [[45, 52, 55, 59, 60], [41, 48, 52, 57, 64], [48, 55, 59, 62, 64], [43, 50, 52, 59, 62]], // Am9 · Fmaj7 · Cmaj9 · G6
+  SCALE: [69, 72, 74, 76, 79, 81, 84],                                                                // A minor pentatonic
+  hz: (m) => 440 * 2 ** ((m - 69) / 12),
   init() {
     const ctx = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
     this.master = ctx.createGain(); this.master.gain.value = 0; this.master.connect(ctx.destination);
-    this.filter = ctx.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 900; this.filter.Q.value = 6;
+    this.filter = ctx.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 1400; this.filter.Q.value = 0.5;
     this.filter.connect(this.master);
-    [[55, 'sawtooth', 0.05], [55.6, 'sawtooth', 0.05], [27.5, 'sine', 0.2], [110.3, 'triangle', 0.025]].forEach(([f, type, g]) => {
-      const o = ctx.createOscillator(), gn = ctx.createGain();
-      o.type = type; o.frequency.value = f; gn.gain.value = g; o.connect(gn).connect(this.filter); o.start();
-    });
-    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 260;
-    lfo.connect(lg).connect(this.filter.frequency); lfo.start();
+    // reverb from a generated decaying-noise impulse
+    const ir = ctx.createBuffer(2, ctx.sampleRate * 3.5, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; }
+    this.verb = ctx.createConvolver(); this.verb.buffer = ir;
+    const wet = ctx.createGain(); wet.gain.value = 0.5; this.verb.connect(wet).connect(this.filter);
+    // pad: two slightly detuned soft voices per chord note, breathing slowly
+    const pad = ctx.createGain(); pad.gain.value = 0.045; pad.connect(this.filter); pad.connect(this.verb);
+    const breath = ctx.createOscillator(), bg = ctx.createGain(); breath.frequency.value = 0.09; bg.gain.value = 0.015; breath.connect(bg).connect(pad.gain); breath.start();
+    this.CHORDS[0].forEach((m) => [-4, 4].forEach((cents) => {
+      const o = ctx.createOscillator(); o.type = m < 50 ? 'sine' : 'triangle'; o.frequency.value = this.hz(m); o.detune.value = cents;
+      o.connect(pad); o.start(); this.voices.push(o);
+    }));
+    // rain / vinyl hiss
+    const nb = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), nd = nb.getChannelData(0);
+    let last = 0; for (let i = 0; i < nd.length; i++) { last = last * 0.97 + (Math.random() * 2 - 1) * 0.03; nd[i] = last * 6 + (Math.random() < 0.0004 ? (Math.random() - 0.5) * 0.6 : 0); }
+    const rain = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), rg = ctx.createGain();
+    rain.buffer = nb; rain.loop = true; hp.type = 'highpass'; hp.frequency.value = 900; rg.gain.value = 0.05;
+    rain.connect(hp).connect(rg).connect(this.master); rain.start();
+  },
+  schedule() {
+    let ci = 0;
+    this.timers.push(setInterval(() => {                 // next chord every 8 s, glided
+      if (!this.on) return; ci = (ci + 1) % this.CHORDS.length;
+      const t = this.ctx.currentTime, ch = this.CHORDS[ci];
+      this.voices.forEach((o, i) => o.frequency.setTargetAtTime(this.hz(ch[i >> 1]), t, 1.2));
+    }, 8000));
+    const pluck = () => {
+      if (this.on && Math.random() < 0.7) {
+        const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = this.hz(this.SCALE[Math.floor(Math.random() * this.SCALE.length)]);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.03, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+        o.connect(g); g.connect(this.filter); g.connect(this.verb); o.start(t); o.stop(t + 2.3);
+      }
+      this.timers.push(setTimeout(pluck, 2200 + Math.random() * 3800));
+    };
+    pluck();
   },
   toggle() {
-    if (!this.ctx) this.init();
+    if (!this.ctx) { this.init(); this.schedule(); }
     this.on = !this.on;
     if (this.ctx.state === 'suspended') this.ctx.resume();
     const t = this.ctx.currentTime;
-    this.master.gain.cancelScheduledValues(t);
-    this.master.gain.linearRampToValueAtTime(this.on ? 0.55 : 0, t + 0.6);
+    this.master.gain.cancelScheduledValues(t); this.master.gain.setValueAtTime(this.master.gain.value, t);
+    this.master.gain.linearRampToValueAtTime(this.on ? 0.6 : 0, t + 1.5);
     return this.on;
   },
-  dive() { // section change: sink under water, then resurface
+  dive() { // section change: brief muffle, then open back up
     if (!this.on) return;
     const f = this.filter.frequency, t = this.ctx.currentTime;
     f.cancelScheduledValues(t); f.setValueAtTime(f.value, t);
-    f.exponentialRampToValueAtTime(160, t + 0.25); f.exponentialRampToValueAtTime(900, t + 1.6);
+    f.exponentialRampToValueAtTime(420, t + 0.3); f.exponentialRampToValueAtTime(1400, t + 1.8);
   },
-  blip(freq = 1320) {
+  blip(freq = 1320) { // soft glassy tick
     if (!this.on) return;
     const c = this.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
-    o.type = 'square'; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq / 3, t + 0.08);
-    g.gain.setValueAtTime(0.035, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-    o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.1);
+    o.type = 'sine'; o.frequency.setValueAtTime(Math.min(freq, 1000), t);
+    g.gain.setValueAtTime(0.012, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    o.connect(g); g.connect(this.master); g.connect(this.verb); o.start(t); o.stop(t + 0.14);
   },
-  tear() { // works transition: filtered noise burst
+  tear() { // transitions: soft airy whoosh
     if (!this.on) return;
-    const c = this.ctx, len = c.sampleRate * 0.35, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2;
+    const c = this.ctx, len = c.sampleRate * 0.6, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len) ** 2;
     const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
-    bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 0.8; g.gain.value = 0.12;
-    s.buffer = buf; s.connect(bp).connect(g).connect(c.destination); s.start();
+    bp.type = 'bandpass'; bp.frequency.value = 1200; bp.Q.value = 0.6; g.gain.value = 0.035;
+    s.buffer = buf; s.connect(bp).connect(g); g.connect(this.master); g.connect(this.verb); s.start();
   },
 };
 
@@ -268,6 +302,7 @@ function initMast() {
   const knobs = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.05), glow); knobs.position.set(1.1, -1.08, 0.05); tv.add(knobs);
   // static layer is painted once (after fonts load); per frame we only add jitter, rolling bar and a little snow
   let staticLayer = null;
+  const tvPhoto = new Image(); tvPhoto.src = 'photos/portrait.jpg'; tvPhoto.onload = () => { staticLayer = null; };
   function buildStatic() {
     const c = document.createElement('canvas'); c.width = sc.width; c.height = sc.height;
     const g = c.getContext('2d'), W = c.width, H = c.height;
@@ -280,8 +315,15 @@ function initMast() {
     g.fillStyle = '#ff2340'; g.font = '400 72px Anton, Impact, sans-serif'; g.fillText('JANE HO JING YING', 48, 340);
     g.fillStyle = '#9a96a0'; g.font = '400 24px "JetBrains Mono", monospace';
     g.fillText('COMPUTER SCIENCE · UTS · SIBU, SARAWAK', 50, 400); g.fillText('WEB · UI/UX · IOT · 3D', 50, 440);
-    g.strokeStyle = '#ff2340'; g.setLineDash([10, 8]); g.strokeRect(700, 380, 270, 210); g.setLineDash([]);
-    g.fillStyle = '#9a96a0'; g.font = '400 16px "JetBrains Mono", monospace'; g.fillText('[ PHOTO 1 ]', 778, 490);
+    if (tvPhoto.complete && tvPhoto.naturalWidth) {
+      const sw = tvPhoto.naturalWidth, sh = sw * 210 / 270;                 // landscape crop from the top of the portrait
+      g.save(); g.filter = 'grayscale(.2) contrast(1.1)'; g.drawImage(tvPhoto, 0, tvPhoto.naturalHeight * 0.04, sw, sh, 700, 380, 270, 210); g.restore();
+      g.fillStyle = 'rgba(255,35,64,.12)'; g.fillRect(700, 380, 270, 210);
+      g.strokeStyle = '#ff2340'; g.lineWidth = 2; g.strokeRect(700, 380, 270, 210); g.lineWidth = 1;
+    } else {
+      g.strokeStyle = '#ff2340'; g.setLineDash([10, 8]); g.strokeRect(700, 380, 270, 210); g.setLineDash([]);
+      g.fillStyle = '#9a96a0'; g.font = '400 16px "JetBrains Mono", monospace'; g.fillText('[ PHOTO 1 ]', 778, 490);
+    }
     g.fillStyle = 'rgba(0,0,0,.28)'; for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
     staticLayer = c;
   }
