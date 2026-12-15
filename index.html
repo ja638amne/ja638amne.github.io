@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="dns-prefetch" href="https://www.google.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261215b">
+<link rel="stylesheet" href="style.css?v=20261215c">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -105,7 +105,7 @@
 </section>
 
 <!-- ============ SIGNAL CABLE: About -> Stations ============ -->
-<div class="cable-link" aria-hidden="true">
+<div class="cable-link" aria-hidden="true" data-target="#stations .sec-head .num" data-power="#stations" data-swing="0.72">
   <svg class="cable-svg"><path class="cable-ghost"/><path class="cable-live"/></svg>
   <span class="cable-tag mono t-out">01 / ABOUT<em>SIGNAL OUT</em></span>
   <span class="cable-tag mono t-in">02 / WHAT I DO<em>SIGNAL IN</em></span>
@@ -147,6 +147,14 @@
     </article>
   </div>
 </section>
+
+<!-- ============ SIGNAL CABLE: Stations -> Experience ============ -->
+<div class="cable-link c2" aria-hidden="true" data-target="#experience .tl-progress|#experience .sec-head .num" data-power="#experience" data-swing="0.4">
+  <svg class="cable-svg"><path class="cable-ghost"/><path class="cable-live"/></svg>
+  <span class="cable-tag mono t-out">02 / WHAT I DO<em>SIGNAL OUT</em></span>
+  <span class="cable-tag mono t-in">03 / EXPERIENCE<em>SIGNAL IN</em></span>
+  <span class="cable-pulse"></span>
+</div>
 
 <!-- ============ EXPERIENCE ============ -->
 <section id="experience" class="sec exp" data-sec="03 / EXPERIENCE">
@@ -291,6 +299,6 @@
   </div>
 </div>
 
-<script type="module" src="main.js?v=20261215b"></script>
+<script type="module" src="main.js?v=20261215c"></script>
 </body>
 </html>

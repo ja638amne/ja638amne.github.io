@@ -228,6 +228,7 @@ main{position:relative;z-index:1}
 html{background:#09090b}
 
 /* signal cable between About and Experience */
+.timeline .ph.mini[data-src="photos/crumbs.jpg"] img{object-position:50% 78%}
 .cable-link{position:relative;z-index:5;pointer-events:none;height:46vh;min-height:300px;overflow:visible}
 
 /* 02 / WHAT I DO — stations patch-bay */

@@ -778,14 +778,19 @@ function initTransitions() {
 }
 
 function initCable() {
-  const box = $('.cable-link'); if (!box) return;
+  $$('.cable-link').forEach(wireCable);
+}
+// One scroll-drawn cable per .cable-link: data-target = where it plugs in, data-power = section that lights up,
+// data-swing = how far across the screen the loop swings (0..1).
+function wireCable(box) {
   const ghost = $('.cable-ghost', box), live = $('.cable-live', box), pulse = $('.cable-pulse', box);
-  const tOut = $('.t-out', box), tIn = $('.t-in', box);
+  const tOut = $('.t-out', box), tIn = $('.t-in', box), power = box.dataset.power && $(box.dataset.power);
+  const sels = box.dataset.target.split('|');
+  const target = () => sels.map((s) => $(s)).find((el) => el && el.offsetParent) || $(sels[sels.length - 1]);
+  const swing = +(box.dataset.swing || 0.72);
   let L = 1, p = 0;
-  // the cable plugs into the section number of the 'What I do' stations
-  const target = () => $('#stations .sec-head .num');
   function build() {
-    const w = box.clientWidth, h = box.clientHeight, x0 = innerWidth * 0.06 + 5, xn = w * (innerWidth < 900 ? 0.62 : 0.72), yn = h * 0.42;
+    const w = box.clientWidth, h = box.clientHeight, x0 = innerWidth * 0.06 + 5, xn = w * (innerWidth < 900 ? Math.min(swing, 0.62) : swing), yn = h * 0.42;
     const tr = target().getBoundingClientRect(), br = box.getBoundingClientRect();
     const yEnd = Math.max(h, tr.top - br.top), xEnd = Math.max(8, tr.left - br.left + 1);
     const d = `M ${x0} 0 C ${x0} ${h * 0.24}, ${xn} ${h * 0.1}, ${xn} ${yn} S ${x0} ${h * 0.68}, ${x0} ${h * 0.9} L ${xEnd} ${yEnd}`;
@@ -801,7 +806,7 @@ function initCable() {
     pulse.style.opacity = p > 0.002 && p < 0.998 ? 1 : 0;
     tOut.classList.toggle('lit', p > 0.02);
     const plugged = p > 0.97;
-    if (plugged !== tIn.classList.contains('lit')) { tIn.classList.toggle('lit', plugged); $('#stations').classList.toggle('powered', plugged); if (plugged) Sound.blip(880); }
+    if (plugged !== tIn.classList.contains('lit')) { tIn.classList.toggle('lit', plugged); if (power) power.classList.toggle('powered', plugged); if (plugged) Sound.blip(880); }
   }
   build();
   ScrollTrigger.addEventListener('refresh', build);
@@ -809,7 +814,6 @@ function initCable() {
   ScrollTrigger.create({ trigger: box, start: 'top 75%', endTrigger: target(), end: 'top 62%', scrub: 0.4,
     onUpdate: (s) => { p = s.progress; draw(); } });
 }
-
 function initHud() {
   let frames = 0, last = performance.now();
   (function tick(now) {
