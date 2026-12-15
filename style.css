@@ -228,7 +228,33 @@ main{position:relative;z-index:1}
 html{background:#09090b}
 
 /* signal cable between About and Experience */
-.cable-link{position:relative;z-index:5;pointer-events:none;height:70vh;min-height:420px;overflow:visible}
+.cable-link{position:relative;z-index:5;pointer-events:none;height:46vh;min-height:300px;overflow:visible}
+
+/* 02 / WHAT I DO — stations patch-bay */
+.stations{padding-top:6vh}
+.st-intro{max-width:620px;color:#cfcad0;font-size:clamp(16px,1.4vw,20px);margin:-10px 0 40px}
+.st-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.station{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px 22px 20px;border:1px solid var(--line);background:linear-gradient(165deg,rgba(20,20,26,.92),rgba(10,10,13,.92));backdrop-filter:blur(3px);transition:border-color .4s,box-shadow .4s,transform .4s}
+.station::before{content:"";position:absolute;left:50%;top:-18px;width:1px;height:18px;background:var(--line);transition:background .4s,box-shadow .4s}
+.station header{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.14em;color:var(--dim)}
+.station header span{margin-left:auto;border:1px solid var(--line);padding:3px 8px;font-size:10px}
+.station .led{width:9px;height:9px;border-radius:50%;background:#2b2b31;transition:background .3s,box-shadow .3s}
+.station h3{font-family:var(--display);font-weight:400;font-size:clamp(26px,2.3vw,36px);line-height:1;text-transform:uppercase;letter-spacing:.01em}
+.station p{color:#bdb8c0;font-size:14.5px;line-height:1.55}
+.st-tools{display:flex;flex-wrap:wrap;gap:6px;list-style:none;font-size:10.5px;letter-spacing:.06em}
+.st-tools li{border:1px solid var(--line);padding:4px 8px;color:#d8d4d6}
+.st-proof{margin-top:auto;padding-top:14px;border-top:1px dashed var(--line);font-size:11px;color:var(--red);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.st-proof button{font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid rgba(255,35,64,.5);padding:2px 0;margin-right:8px;cursor:pointer;transition:color .2s,border-color .2s}
+.st-proof button:hover{color:var(--red);border-color:var(--red)}
+.station.on{border-color:rgba(255,35,64,.45)}
+.station.on .led{background:#3dff8a;box-shadow:0 0 10px #3dff8a}
+.station.on::before{background:var(--red);box-shadow:0 0 8px var(--red)}
+.station:hover{transform:translateY(-6px);border-color:var(--red);box-shadow:0 18px 50px rgba(255,35,64,.18)}
+.stations .st-grid{position:relative}
+.stations .st-grid::before{content:"";position:absolute;left:12.5%;right:12.5%;top:-18px;height:1px;background:var(--line);transition:background .5s,box-shadow .5s}
+.stations.powered .st-grid::before{background:var(--red);box-shadow:0 0 8px var(--red)}
+@media (max-width:1100px){.st-grid{grid-template-columns:repeat(2,1fr)}.stations .st-grid::before{display:none}.station::before{display:none}}
+@media (max-width:640px){.st-grid{grid-template-columns:1fr}}
 .cable-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .cable-ghost{fill:none;stroke:rgba(255,255,255,.12);stroke-width:1.5;stroke-dasharray:4 8}
 .cable-live{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--red)) drop-shadow(0 0 16px rgba(255,35,64,.6))}
@@ -259,8 +285,12 @@ html{background:#09090b}
 #video-modal[hidden]{display:none}
 .vm-screen{width:min(1100px,92vw,calc((100vh - 140px) * 16 / 9));border:1px solid var(--red);background:#000;box-shadow:0 0 80px rgba(255,35,64,.35);transform-origin:50% 50%}
 .vm-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:12px;color:var(--red);border-bottom:1px solid var(--line)}
-#video-frame{aspect-ratio:16/9}
-#video-frame iframe,#video-frame video{width:100%;height:100%;border:0;display:block;background:#000}
+#video-frame{aspect-ratio:16/9;position:relative;background:#000}
+#video-frame iframe,#video-frame video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000;opacity:0;transition:opacity .35s}
+#video-frame .ready{opacity:1}
+#video-frame .vf-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55)}
+#video-frame .vf-load{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--red);animation:vfspin .8s linear infinite}
+@keyframes vfspin{to{transform:rotate(360deg)}}
 
 /* debug panel position */
 .lil-gui.root{z-index:80!important;top:70px!important}

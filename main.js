@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { initFactory } from './factory.js';
+import { initFactory } from './factory.js?v=20261215b';
 
 /* =========================================================
    EDIT HERE — projects shown in the "Selected Works" slider.
@@ -111,85 +111,102 @@ function initPlaceholders() {
 }
 
 /* =========================================================
-   SOUND — ambient drone + "underwater" low-pass sweep
+   SOUND — upbeat synth groove + UI ticks
    ========================================================= */
-// Soft lo-fi ambient: slow-changing warm chord pad + light rain + sparse plucks in a reverb.
+// Upbeat "creative-tech" groove: 96 BPM, C major I-vi-IV-V, soft drums, warm chords, sparkly arp.
 const Sound = {
-  ctx: null, on: false, filter: null, master: null, verb: null, voices: [], timers: [],
-  CHORDS: [[45, 52, 55, 59, 60], [41, 48, 52, 57, 64], [48, 55, 59, 62, 64], [43, 50, 52, 59, 62]], // Am9 · Fmaj7 · Cmaj9 · G6
-  SCALE: [69, 72, 74, 76, 79, 81, 84],                                                                // A minor pentatonic
+  ctx: null, on: false, filter: null, master: null, bus: null, echo: null, timer: null,
+  BPM: 96,
+  CHORDS: [[48, 55, 59, 64], [45, 52, 55, 60], [41, 48, 52, 57], [43, 50, 55, 59]],   // Cmaj7 · Am7 · Fmaj7 · G
+  ARP: [0, 1, 2, 3, 2, 1, 3, 2],                                                        // chord-tone pattern (8ths)
+  LEAD: [76, null, 79, null, 81, 79, null, 76, 74, null, 76, null, 72, null, null, null], // little hook, 16 eighths = 2 bars
   hz: (m) => 440 * 2 ** ((m - 69) / 12),
   init() {
-    const ctx = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-    this.master = ctx.createGain(); this.master.gain.value = 0; this.master.connect(ctx.destination);
-    this.filter = ctx.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 1400; this.filter.Q.value = 0.5;
+    const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    this.master = c.createGain(); this.master.gain.value = 0;
+    const comp = c.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+    this.master.connect(comp).connect(c.destination);
+    this.filter = c.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 9000; this.filter.Q.value = 0.4;
     this.filter.connect(this.master);
-    // reverb from a generated decaying-noise impulse
-    const ir = ctx.createBuffer(2, ctx.sampleRate * 3.5, ctx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; }
-    this.verb = ctx.createConvolver(); this.verb.buffer = ir;
-    const wet = ctx.createGain(); wet.gain.value = 0.5; this.verb.connect(wet).connect(this.filter);
-    // pad: two slightly detuned soft voices per chord note, breathing slowly
-    const pad = ctx.createGain(); pad.gain.value = 0.045; pad.connect(this.filter); pad.connect(this.verb);
-    const breath = ctx.createOscillator(), bg = ctx.createGain(); breath.frequency.value = 0.09; bg.gain.value = 0.015; breath.connect(bg).connect(pad.gain); breath.start();
-    this.CHORDS[0].forEach((m) => [-4, 4].forEach((cents) => {
-      const o = ctx.createOscillator(); o.type = m < 50 ? 'sine' : 'triangle'; o.frequency.value = this.hz(m); o.detune.value = cents;
-      o.connect(pad); o.start(); this.voices.push(o);
-    }));
-    // rain / vinyl hiss
-    const nb = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), nd = nb.getChannelData(0);
-    let last = 0; for (let i = 0; i < nd.length; i++) { last = last * 0.97 + (Math.random() * 2 - 1) * 0.03; nd[i] = last * 6 + (Math.random() < 0.0004 ? (Math.random() - 0.5) * 0.6 : 0); }
-    const rain = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), rg = ctx.createGain();
-    rain.buffer = nb; rain.loop = true; hp.type = 'highpass'; hp.frequency.value = 900; rg.gain.value = 0.05;
-    rain.connect(hp).connect(rg).connect(this.master); rain.start();
+    this.bus = c.createGain(); this.bus.gain.value = 1; this.bus.connect(this.filter);
+    // short dotted-8th echo for sparkle
+    this.echo = c.createDelay(1); this.echo.delayTime.value = (60 / this.BPM) * 0.75;
+    const fb = c.createGain(), wet = c.createGain(), hp = c.createBiquadFilter();
+    fb.gain.value = 0.28; wet.gain.value = 0.35; hp.type = 'highpass'; hp.frequency.value = 500;
+    this.echo.connect(hp).connect(fb).connect(this.echo); hp.connect(wet).connect(this.filter);
+    this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate);
+    const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   },
-  schedule() {
-    let ci = 0;
-    this.timers.push(setInterval(() => {                 // next chord every 8 s, glided
-      if (!this.on) return; ci = (ci + 1) % this.CHORDS.length;
-      const t = this.ctx.currentTime, ch = this.CHORDS[ci];
-      this.voices.forEach((o, i) => o.frequency.setTargetAtTime(this.hz(ch[i >> 1]), t, 1.2));
-    }, 8000));
-    const pluck = () => {
-      if (this.on && Math.random() < 0.7) {
-        const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
-        o.type = 'sine'; o.frequency.value = this.hz(this.SCALE[Math.floor(Math.random() * this.SCALE.length)]);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.03, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
-        o.connect(g); g.connect(this.filter); g.connect(this.verb); o.start(t); o.stop(t + 2.3);
-      }
-      this.timers.push(setTimeout(pluck, 2200 + Math.random() * 3800));
-    };
-    pluck();
+  // ---- instruments ----
+  tone(m, t, dur, { type = 'triangle', gain = 0.03, attack = 0.01, echo = false } = {}) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = this.hz(m);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(this.bus); if (echo) g.connect(this.echo);
+    o.start(t); o.stop(t + dur + 0.05);
+  },
+  kick(t) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+    g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(g).connect(this.bus); o.start(t); o.stop(t + 0.32);
+  },
+  hiss(t, dur, freq, gain, type = 'highpass') {
+    const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noise; f.type = type; f.frequency.value = freq;
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(this.bus); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+  },
+  // ---- sequencer (16th-note steps, look-ahead scheduling) ----
+  step: 0, next: 0,
+  play(i, t) {
+    const s16 = 60 / this.BPM / 4, bar = Math.floor(i / 16) % 4, pos = i % 16, ch = this.CHORDS[bar];
+    if (pos === 0) ch.forEach((m) => this.tone(m + 12, t, s16 * 15, { gain: 0.018, attack: 0.08 }));           // chord stab-pad
+    if (pos === 0 || pos === 8) this.kick(t);
+    if (pos === 10 && bar % 2 === 1) this.kick(t);
+    if (pos === 4 || pos === 12) this.hiss(t, 0.16, 1800, 0.07, 'bandpass');                                    // soft clap
+    if (pos % 2 === 0) this.hiss(t + (pos % 4 === 2 ? s16 * 0.12 : 0), 0.035, 7000, pos % 4 === 2 ? 0.035 : 0.02); // swung hats
+    if (pos === 0 || pos === 6 || pos === 8 || pos === 14) this.tone(ch[0] - 12, t, s16 * 1.8, { type: 'sine', gain: 0.16, attack: 0.005 }); // bass
+    if (pos % 2 === 0) this.tone(ch[this.ARP[(pos / 2) % 8]] + 24, t, s16 * 1.5, { gain: 0.012, echo: true });  // arp
+    const lead = this.LEAD[(Math.floor(i / 2)) % 16];
+    if (pos % 2 === 0 && lead && Math.floor(i / 64) % 2 === 1) this.tone(lead, t, s16 * 3, { type: 'sine', gain: 0.03, echo: true }); // hook every other phrase
+  },
+  tick() {
+    const s16 = 60 / this.BPM / 4;
+    while (this.next < this.ctx.currentTime + 0.12) { this.play(this.step++, this.next); this.next += s16; }
   },
   toggle() {
-    if (!this.ctx) { this.init(); this.schedule(); }
+    if (!this.ctx) this.init();
     this.on = !this.on;
     if (this.ctx.state === 'suspended') this.ctx.resume();
     const t = this.ctx.currentTime;
     this.master.gain.cancelScheduledValues(t); this.master.gain.setValueAtTime(this.master.gain.value, t);
-    this.master.gain.linearRampToValueAtTime(this.on ? 0.6 : 0, t + 1.5);
+    this.master.gain.linearRampToValueAtTime(this.on ? 0.5 : 0, t + 0.8);
+    clearInterval(this.timer);
+    if (this.on) { this.next = t + 0.05; this.timer = setInterval(() => this.tick(), 25); }
+    else setTimeout(() => { if (!this.on) clearInterval(this.timer); }, 900);
     return this.on;
   },
-  dive() { // section change: brief muffle, then open back up
+  dive() { // section change: quick filter dip, like turning a corner
     if (!this.on) return;
     const f = this.filter.frequency, t = this.ctx.currentTime;
     f.cancelScheduledValues(t); f.setValueAtTime(f.value, t);
-    f.exponentialRampToValueAtTime(420, t + 0.3); f.exponentialRampToValueAtTime(1400, t + 1.8);
+    f.exponentialRampToValueAtTime(900, t + 0.2); f.exponentialRampToValueAtTime(9000, t + 1.2);
   },
-  blip(freq = 1320) { // soft glassy tick
+  blip(freq = 1320) { // soft UI tick, kept in key
     if (!this.on) return;
     const c = this.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
-    o.type = 'sine'; o.frequency.setValueAtTime(Math.min(freq, 1000), t);
-    g.gain.setValueAtTime(0.012, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-    o.connect(g); g.connect(this.master); g.connect(this.verb); o.start(t); o.stop(t + 0.14);
+    o.type = 'sine'; o.frequency.setValueAtTime(freq >= 1000 ? 1046.5 : freq >= 800 ? 880 : 659.3, t);
+    g.gain.setValueAtTime(0.02, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.14);
   },
-  tear() { // transitions: soft airy whoosh
+  tear() { // transitions: airy whoosh
     if (!this.on) return;
-    const c = this.ctx, len = c.sampleRate * 0.6, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len) ** 2;
-    const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
-    bp.type = 'bandpass'; bp.frequency.value = 1200; bp.Q.value = 0.6; g.gain.value = 0.035;
-    s.buffer = buf; s.connect(bp).connect(g); g.connect(this.master); g.connect(this.verb); s.start();
+    const c = this.ctx, t = c.currentTime, s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noise; bp.type = 'bandpass'; bp.Q.value = 0.7;
+    bp.frequency.setValueAtTime(600, t); bp.frequency.exponentialRampToValueAtTime(3500, t + 0.45);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    s.connect(bp).connect(g).connect(this.master); s.start(t); s.stop(t + 0.55);
   },
 };
 
@@ -530,9 +547,15 @@ function initWorks() {
   let playing = false;
   function openVideo(w) {
     playing = true;
-    frame.innerHTML = w.file
-      ? `<video src="${w.file}" controls autoplay playsinline preload="metadata" title="${w.title} demo video"></video>`
-      : `<iframe src="https://www.youtube-nocookie.com/embed/${w.video}?autoplay=1&rel=0&modestbranding=1" title="${w.title} video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    // poster + spinner show instantly; the player fades in over them the moment it is ready
+    frame.innerHTML = `<img class="vf-poster" src="${w.img}" alt=""><i class="vf-load"></i>` + (w.file
+      ? `<video src="${w.file}" poster="${w.img}" controls autoplay playsinline preload="auto" title="${w.title} demo video"></video>`
+      : `<iframe src="https://www.youtube-nocookie.com/embed/${w.video}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${w.title} video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`);
+    const player = frame.querySelector('video, iframe');
+    const show = () => { player.classList.add('ready'); frame.querySelector('.vf-load')?.remove(); };
+    if (w.file) { player.addEventListener('canplay', show, { once: true }); player.play?.().catch(() => {}); }
+    else player.addEventListener('load', show, { once: true });
+    setTimeout(show, 1800);                                          // never leave the spinner up
     $('#video-title').textContent = w.title + ' — PROJECT VIDEO';
     modal.hidden = false; Sound.tear();
     gsap.fromTo('.vm-screen', { scaleY: 0.01, scaleX: 1.2, filter: 'brightness(5)' }, { scaleY: 1, scaleX: 1, filter: 'brightness(1)', duration: 0.6, ease: 'expo.out' });
@@ -544,11 +567,32 @@ function initWorks() {
     gsap.to(modal, { opacity: 0, duration: 0.3, delay: 0.15, onComplete: () => { modal.hidden = true; frame.innerHTML = ''; playing = false; } });
   }
   $('#w-play').onclick = () => openVideo(WORKS[cur]);
+  // "PROOF ▸ project" buttons in the stations jump to that project in the slider
+  $$('.st-proof button').forEach((b) => b.addEventListener('click', () => {
+    const i = WORKS.findIndex((w) => w.title === b.dataset.work); if (i < 0) return;
+    const nav = $('a[href="#works"]'); if (nav) nav.click(); else $('#works').scrollIntoView({ behavior: 'smooth' });   // nav link uses Lenis
+    setTimeout(() => { if (i !== cur) go(i, i > cur ? 1 : -1); }, 900);
+  }));
   $('#vm-close').onclick = closeVideo;
   modal.addEventListener('click', (e) => { if (e.target === modal) closeVideo(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') closeVideo(); });
   let inView = false;
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { threshold: 0.3 }).observe(canvas);
+  // Warm up players once the Works section is near, so PLAY opens in well under 2 s:
+  // a hidden, muted YouTube embed caches the player scripts; self-hosted demos start buffering.
+  let warmed = false, warmVids = [];
+  new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting || warmed) return; warmed = true;
+    const yt = WORKS.find((w) => w.video);
+    if (yt) {
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${yt.video}?rel=0&modestbranding=1`; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.title = 'preload';
+      f.style.cssText = 'position:fixed;left:-9999px;top:0;width:320px;height:180px;border:0;opacity:0;pointer-events:none';
+      f.onload = () => setTimeout(() => f.remove(), 4000); document.body.appendChild(f);
+    }
+    warmVids = WORKS.filter((w) => w.file).map((w) => { const v = document.createElement('video'); v.preload = 'auto'; v.muted = true; v.src = w.file; v.load(); return v; });
+    WORKS.forEach((w) => { if (w.img) new Image().src = w.img; });
+  }, { rootMargin: '100% 0px' }).observe(canvas);
   addEventListener('keydown', (e) => { if (!inView) return; if (e.key === 'ArrowRight') go(cur + 1, 1); if (e.key === 'ArrowLeft') go(cur - 1, -1); });
   setInterval(() => { if (inView && !busy && !playing && !document.hidden && !WORKS[cur].video && !WORKS[cur].file) go(cur + 1, 1); }, 6500);
 
@@ -670,8 +714,12 @@ function initTransitions() {
       scrollTrigger: { trigger: sec, start: 'bottom 75%', end: 'bottom top', scrub: true } });
   });
 
-  // 2. signal cable: About -> routing node -> Experience, drawn by scroll
+  // 2. signal cable: About -> "What I do" stations, drawn by scroll
   initCable();
+  // stations power on one by one (LED + bus line), cards rise in
+  gsap.from('.station', { y: 50, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.12,
+    scrollTrigger: { trigger: '.st-grid', start: 'top 85%' },
+    onComplete: () => $$('.station').forEach((s, i) => setTimeout(() => { s.classList.add('on'); Sound.blip(660 + i * 110); }, i * 180)) });
 
   // 3. about: photo boxes glitch in, stats pop in
   $$('#about .ph').forEach((ph) => gsap.timeline({ scrollTrigger: { trigger: ph, start: 'top 80%' } })
@@ -732,10 +780,10 @@ function initTransitions() {
 function initCable() {
   const box = $('.cable-link'); if (!box) return;
   const ghost = $('.cable-ghost', box), live = $('.cable-live', box), pulse = $('.cable-pulse', box);
-  const node = $('.cable-node', box), tOut = $('.t-out', box), tIn = $('.t-in', box);
-  let L = 1, p = 0, nodeLit = false;
-  // the cable ends exactly on the Experience timeline line (desktop) or its section number (mobile)
-  const target = () => { const t = $('#experience .tl-progress'); return t && t.offsetParent ? t : $('#experience .sec-head .num'); };
+  const tOut = $('.t-out', box), tIn = $('.t-in', box);
+  let L = 1, p = 0;
+  // the cable plugs into the section number of the 'What I do' stations
+  const target = () => $('#stations .sec-head .num');
   function build() {
     const w = box.clientWidth, h = box.clientHeight, x0 = innerWidth * 0.06 + 5, xn = w * (innerWidth < 900 ? 0.62 : 0.72), yn = h * 0.42;
     const tr = target().getBoundingClientRect(), br = box.getBoundingClientRect();
@@ -744,7 +792,6 @@ function initCable() {
     ghost.setAttribute('d', d); live.setAttribute('d', d);
     L = live.getTotalLength();
     live.style.strokeDasharray = L;
-    node.style.left = xn + 'px'; node.style.top = yn + 'px';
     draw();
   }
   function draw() {
@@ -753,9 +800,8 @@ function initCable() {
     pulse.style.transform = `translate(${pt.x}px, ${pt.y}px)`;
     pulse.style.opacity = p > 0.002 && p < 0.998 ? 1 : 0;
     tOut.classList.toggle('lit', p > 0.02);
-    tIn.classList.toggle('lit', p > 0.97);
-    const lit = p > 0.36;
-    if (lit !== nodeLit) { nodeLit = lit; node.classList.toggle('lit', lit); if (lit) Sound.blip(880); }
+    const plugged = p > 0.97;
+    if (plugged !== tIn.classList.contains('lit')) { tIn.classList.toggle('lit', plugged); $('#stations').classList.toggle('powered', plugged); if (plugged) Sound.blip(880); }
   }
   build();
   ScrollTrigger.addEventListener('refresh', build);

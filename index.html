@@ -9,8 +9,12 @@
 <meta property="og:description" content="Computer Science · Full-stack web · UI/UX · IoT hackathons. Sibu, Sarawak.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="dns-prefetch" href="https://www.google.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261215b">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -100,19 +104,54 @@
   </div>
 </section>
 
-<!-- ============ MARQUEE ============ -->
+<!-- ============ SIGNAL CABLE: About -> Stations ============ -->
 <div class="cable-link" aria-hidden="true">
   <svg class="cable-svg"><path class="cable-ghost"/><path class="cable-live"/></svg>
   <span class="cable-tag mono t-out">01 / ABOUT<em>SIGNAL OUT</em></span>
-  <div class="cable-node mono"><i></i>ROUTING<em>CH 01 ▸ CH 02</em></div>
-  <span class="cable-tag mono t-in">02 / EXPERIENCE<em>SIGNAL IN</em></span>
+  <span class="cable-tag mono t-in">02 / WHAT I DO<em>SIGNAL IN</em></span>
   <span class="cable-pulse"></span>
 </div>
 
+<!-- ============ WHAT I DO (stations) ============ -->
+<section id="stations" class="sec stations" data-sec="02 / WHAT I DO">
+  <div class="sec-head"><span class="num mono">02</span><h2 data-scramble-view>WHAT I DO</h2><span class="h-hint mono">4 STATIONS · ALL ONLINE</span></div>
+  <p class="st-intro">Four things I can plug into your team on day one, each backed by something I've actually shipped.</p>
+  <div class="st-grid">
+    <article class="station">
+      <header class="mono"><i class="led"></i>ST-01<span>WEB</span></header>
+      <h3>Full-Stack Web</h3>
+      <p>From database schema to checkout: I build complete web apps with auth, payments, admin tools and real users.</p>
+      <ul class="st-tools mono"><li>React</li><li>Vite</li><li>Node / Express</li><li>Firebase</li><li>Stripe</li></ul>
+      <div class="st-proof mono">PROOF ▸ <button data-work="Re:Play">Re:Play</button><button data-work="Sibu Deal">Sibu Deal</button></div>
+    </article>
+    <article class="station">
+      <header class="mono"><i class="led"></i>ST-02<span>DESIGN</span></header>
+      <h3>UI / UX &amp; Product</h3>
+      <p>I design before I code: user flows, Figma prototypes and small design systems that keep a product consistent.</p>
+      <ul class="st-tools mono"><li>Figma</li><li>Design systems</li><li>Prototyping</li><li>Tailwind</li></ul>
+      <div class="st-proof mono">PROOF ▸ <button data-work="RoadSense">RoadSense</button><button data-work="Re:Play">Re:Play UI</button></div>
+    </article>
+    <article class="station">
+      <header class="mono"><i class="led"></i>ST-03<span>HARDWARE</span></header>
+      <h3>IoT &amp; AI Prototypes</h3>
+      <p>Sensors, microcontrollers and a bit of machine learning, wired into working prototypes for real-world problems.</p>
+      <ul class="st-tools mono"><li>Arduino</li><li>ESP32</li><li>Sensors</li><li>Python AI</li></ul>
+      <div class="st-proof mono">PROOF ▸ <button data-work="AniDetect">AniDetect</button><button data-work="MedTech">MedTech</button><button data-work="Turtle Nest Guard">Turtle Nest</button></div>
+    </article>
+    <article class="station">
+      <header class="mono"><i class="led"></i>ST-04<span>PLAY</span></header>
+      <h3>Games &amp; 3D</h3>
+      <p>Game jams and hackathons taught me to ship fast: playable games, 3D scenes and interactive web experiences like this site.</p>
+      <ul class="st-tools mono"><li>Godot 4</li><li>Three.js</li><li>GSAP</li><li>3D modelling</li></ul>
+      <div class="st-proof mono">PROOF ▸ <button data-work="Elements Quest">Elements Quest</button><button data-work="Shadows Left Behind">Shadows Left Behind</button></div>
+    </article>
+  </div>
+</section>
+
 <!-- ============ EXPERIENCE ============ -->
-<section id="experience" class="sec exp" data-sec="02 / EXPERIENCE">
+<section id="experience" class="sec exp" data-sec="03 / EXPERIENCE">
   <div class="exp-pin">
-  <div class="sec-head"><span class="num mono">02</span><h2 data-scramble-view>EXPERIENCE</h2><span class="h-hint mono">SCROLL → TIMELINE</span></div>
+  <div class="sec-head"><span class="num mono">03</span><h2 data-scramble-view>EXPERIENCE</h2><span class="h-hint mono">SCROLL → TIMELINE</span></div>
   <div class="h-wrap">
   <div class="tl-progress"><span></span></div>
   <ol class="timeline">
@@ -157,8 +196,8 @@
 </section>
 
 <!-- ============ ACHIEVEMENTS ============ -->
-<section id="achievements" class="sec ach" data-sec="03 / ACHIEVEMENTS">
-  <div class="sec-head"><span class="num mono">03</span><h2 data-scramble-view>ACHIEVEMENTS</h2></div>
+<section id="achievements" class="sec ach" data-sec="04 / ACHIEVEMENTS">
+  <div class="sec-head"><span class="num mono">04</span><h2 data-scramble-view>ACHIEVEMENTS</h2></div>
   <div class="ach-list">
     <article class="ach-row">
       <span class="rank">WINNER</span>
@@ -201,8 +240,8 @@
 </section>
 
 <!-- ============ WORKS (shader transition) ============ -->
-<section id="works" class="sec works" data-sec="04 / WORKS">
-  <div class="sec-head"><span class="num mono">04</span><h2 data-scramble-view>SELECTED WORKS</h2></div>
+<section id="works" class="sec works" data-sec="05 / WORKS">
+  <div class="sec-head"><span class="num mono">05</span><h2 data-scramble-view>SELECTED WORKS</h2></div>
   <div class="works-stage">
     <div class="works-view">
       <canvas id="works-gl" aria-hidden="true"></canvas>
@@ -222,8 +261,8 @@
 </section>
 
 <!-- ============ EDUCATION ============ -->
-<section class="sec edu" data-sec="05 / EDUCATION">
-  <div class="sec-head"><span class="num mono">05</span><h2 data-scramble-view>EDUCATION</h2></div>
+<section class="sec edu" data-sec="06 / EDUCATION">
+  <div class="sec-head"><span class="num mono">06</span><h2 data-scramble-view>EDUCATION</h2></div>
   <div class="edu-grid">
     <div class="card flip"><span class="mono tag">2023 — 2026</span><h4>University of Technology Sarawak</h4><p>Bachelor of Computer Science (Hons) · CGPA 3.40</p></div>
     <div class="card flip"><span class="mono tag">2021</span><h4>SMK Lutong, Miri</h4><p>SPM · 8As</p></div>
@@ -232,7 +271,7 @@
 </section>
 
 <!-- ============ CONTACT ============ -->
-<section id="contact" class="sec contact" data-sec="06 / CONTACT">
+<section id="contact" class="sec contact" data-sec="07 / CONTACT">
   <p class="mono kicker">[ 06 / CONTACT ]</p>
   <h2 class="huge"><span class="split">LET'S BUILD</span><br><span class="red split">SOMETHING.</span></h2>
   <div class="contact-links">
@@ -252,6 +291,6 @@
   </div>
 </div>
 
-<script type="module" src="main.js"></script>
+<script type="module" src="main.js?v=20261215b"></script>
 </body>
 </html>
