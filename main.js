@@ -43,10 +43,10 @@ const WORKS = [
     label: 'WORK 6 — MedTech smart first-aid kit',
     desc: 'A start-up concept for a smart first-aid kit pairing an IoT ECG monitor with health-support software.',
     stack: 'IOT ECG · HEALTH SOFTWARE · START-UP PITCH', link: '', file: 'photos/medtech-demo.mp4' },
-  { title: 'Sibu Deal', year: '2023 · FREELANCE CLIENT', img: 'photos/work-sibudeal.jpg',
-    label: 'WORK 7 — Sibu Deal website screenshot',
-    desc: 'Designed, built and delivered a company website for a paying client during my first year of degree.',
-    stack: 'HTML · CSS · JAVASCRIPT · RESPONSIVE DESIGN', link: '' },
+  { title: 'Sibu Deal', year: '2023 · FREELANCE CLIENT', img: 'photos/work-sibudeal.jpg?v=2',
+    label: 'WORK 9 — Sibu Deal website home page',
+    desc: 'Designed in Figma and built for a paying client in my first year: a local news, events and deals site for Sibu with categories, a swipeable carousel, likes, comments, saved collections and accounts.',
+    stack: 'FIGMA · HTML · CSS · JAVASCRIPT · RESPONSIVE DESIGN', link: 'https://ja638amne.github.io/sibudeal/' },
 ];
 
 const LINKEDIN_URL = ''; // paste your LinkedIn profile link here
