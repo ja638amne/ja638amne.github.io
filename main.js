@@ -735,10 +735,14 @@ function initTransitions() {
     const dist = () => Math.max(0, track.scrollWidth - wrap.clientWidth + innerWidth * 0.06);
     const tween = gsap.to(track, { x: () => -dist(), ease: 'none',
       scrollTrigger: { trigger: '.exp-pin', start: 'top top', end: () => '+=' + dist() * 1.2, pin: true, scrub: 0.6, invalidateOnRefresh: true,
-        onUpdate: (s) => { bar.style.transform = `scaleX(${s.progress})`; light(); } } });
-    function light() { // the card nearest the 40% line of the screen is "on air"
+        onUpdate: (s) => { bar.style.transform = `scaleX(${s.progress})`; light(s.progress); } } });
+    // the "on air" line slides from the first card's centre to the last card's centre as you scroll,
+    // so the last card (which can never reach the middle of the screen) still lights up at the end
+    function light(p = 0) {
+      const c = (li) => { const r = li.getBoundingClientRect(); return r.left + r.width / 2; };
+      const line = innerWidth * (0.4 + 0.45 * p);
       let best = 0, bd = Infinity;
-      items.forEach((li, i) => { const r = li.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - innerWidth * 0.4); if (d < bd) { bd = d; best = i; } });
+      items.forEach((li, i) => { const d = Math.abs(c(li) - line); if (d < bd) { bd = d; best = i; } });
       if (best !== lit) { lit = best; items.forEach((li, i) => li.classList.toggle('on', i === best)); Sound.blip(660); }
     }
     light();
