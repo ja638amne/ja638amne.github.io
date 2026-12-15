@@ -185,6 +185,11 @@ b{font-weight:700}
   .h-wrap{overflow:hidden;margin:0 -6vw;padding:0 6vw}
   .tl-progress{display:block;position:absolute;left:6vw;right:6vw;top:0;height:1px;background:var(--line)}
   .tl-progress span{display:block;height:100%;background:var(--red);box-shadow:var(--glow);transform-origin:left;transform:scaleX(0)}
+  /* the incoming cable turns the corner and runs along the timeline as soon as it plugs in */
+  .tl-progress::before{content:"";position:absolute;left:0;top:-1px;height:3px;width:0;background:var(--red);box-shadow:0 0 6px var(--red),0 0 16px rgba(255,35,64,.6);transition:width 1s cubic-bezier(.2,.7,.2,1)}
+  .tl-progress::after{content:"";position:absolute;left:-6px;top:-5px;width:11px;height:11px;border-radius:50%;background:#333;transition:background .3s,box-shadow .3s}
+  #experience.powered .tl-progress::before{width:22vw}
+  #experience.powered .tl-progress::after{background:var(--red);box-shadow:0 0 12px var(--red)}
   .timeline{display:flex;gap:3.5vw;width:max-content;border-left:0;margin:0;padding-top:46px}
   .timeline li.t-item{width:min(520px,36vw);grid-template-columns:1fr;gap:14px;padding:0;opacity:.28;filter:grayscale(1);transition:opacity .5s,filter .5s,transform .5s;transform:translateY(24px)}
   .timeline li.t-item.on{opacity:1;filter:none;transform:none}
