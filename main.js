@@ -31,7 +31,7 @@ const WORKS = [
     label: 'WORK 3 — AGRIONOT plant-care app',
     desc: 'A smart plant-care IoT app: live pot sensors show Good / Mid / Bad, one tap sends water, fertilizer, LED, heater, fan or humidifier commands to the dispenser, plus daily reports, an AI helper and quizzes that grow your tree.',
     stack: 'FIGMA · JAVASCRIPT · IOT · ESP32 · MQTT · GAMIFICATION', link: 'https://ja638amne.github.io/agrionot/' },
-  { title: 'Nest Watch', year: '2023 · CODE FUSION CHAMPION', img: 'photos/work-nestwatch.jpg?v=3',
+  { title: 'Nest Watch', year: '2025 · CODE FUSION CHAMPION', img: 'photos/work-nestwatch.jpg?v=3',
     label: 'WORK 4 — Nest Watch ranger app',
     desc: 'An IoT guard for sea-turtle nests. Sensor posts beside each nest spot predators and instantly alert the ranger on duty; one tap on Speaker fires a deterrent sound wave to scare them off. Includes live nest cameras, a beach map, alert timelines and a hatchery tracker.',
     stack: 'FIGMA · JAVASCRIPT · IOT · ESP32 · MQTT · SENSORS', link: 'https://ja638amne.github.io/nestwatch/' },
