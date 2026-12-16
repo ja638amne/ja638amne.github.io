@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { initFactory } from './factory.js?v=20261215b';
+import { initFactory } from './factory.js?v=20261216x';
 
 /* =========================================================
    EDIT HERE — projects shown in the "Selected Works" slider.
@@ -431,7 +431,7 @@ function initMast() {
   const clock = new THREE.Clock();
   function frame() {
     requestAnimationFrame(frame);
-    if (!visible || Mast.hidden) return;
+    if (!visible || Mast.hidden || document.body.classList.contains('vid-open')) return;
     const t = clock.getElapsedTime();
     mouse.sx += (mouse.x - mouse.sx) * 0.05; mouse.sy += (mouse.y - mouse.sy) * 0.05;
     mast.rotation.y = (reduceMotion ? 0 : t * P.autoRotate) + mouse.sx * P.mouseTilt;
@@ -598,14 +598,14 @@ function initWorks() {
     else player.addEventListener('load', show, { once: true });
     setTimeout(show, 1800);                                          // never leave the spinner up
     $('#video-title').textContent = w.title + ' — PROJECT VIDEO';
-    modal.hidden = false; Sound.tear();
-    gsap.fromTo('.vm-screen', { scaleY: 0.01, scaleX: 1.2, filter: 'brightness(5)' }, { scaleY: 1, scaleX: 1, filter: 'brightness(1)', duration: 0.6, ease: 'expo.out' });
+    modal.hidden = false; document.body.classList.add('vid-open'); Sound.tear();
+    gsap.fromTo('.vm-screen', { scaleY: 0.01, scaleX: 1.2, filter: 'brightness(5)' }, { scaleY: 1, scaleX: 1, filter: 'brightness(1)', duration: 0.6, ease: 'expo.out', clearProps: 'filter,transform' });
     gsap.fromTo(modal, { opacity: 0 }, { opacity: 1, duration: 0.25 });
   }
   function closeVideo() {
     if (modal.hidden) return;
     gsap.to('.vm-screen', { scaleY: 0.01, scaleX: 1.2, filter: 'brightness(5)', duration: 0.35, ease: 'power3.in' });
-    gsap.to(modal, { opacity: 0, duration: 0.3, delay: 0.15, onComplete: () => { modal.hidden = true; frame.innerHTML = ''; playing = false; } });
+    gsap.to(modal, { opacity: 0, duration: 0.3, delay: 0.15, onComplete: () => { modal.hidden = true; frame.innerHTML = ''; playing = false; document.body.classList.remove('vid-open'); } });
   }
   $('#w-play').onclick = () => openVideo(WORKS[cur]);
   // "PROOF ▸ project" buttons in the stations jump to that project in the slider
@@ -631,7 +631,7 @@ function initWorks() {
       f.style.cssText = 'position:fixed;left:-9999px;top:0;width:320px;height:180px;border:0;opacity:0;pointer-events:none';
       f.onload = () => setTimeout(() => f.remove(), 4000); document.body.appendChild(f);
     }
-    warmVids = WORKS.filter((w) => w.file).map((w) => { const v = document.createElement('video'); v.preload = 'auto'; v.muted = true; v.src = w.file; v.load(); return v; });
+    warmVids = WORKS.filter((w) => w.file).map((w) => { const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true; v.src = w.file; v.load(); return v; });
     WORKS.forEach((w) => { if (w.img) new Image().src = w.img; });
   }, { rootMargin: '100% 0px' }).observe(canvas);
   addEventListener('keydown', (e) => { if (!inView) return; if (e.key === 'ArrowRight') go(cur + 1, 1); if (e.key === 'ArrowLeft') go(cur - 1, -1); });
@@ -640,7 +640,7 @@ function initWorks() {
   function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); mat.uniforms.res.value.set(w, h); }
   resize(); addEventListener('resize', resize);
   const clock = new THREE.Clock();
-  (function loop() { requestAnimationFrame(loop); if (!inView) return; mat.uniforms.time.value = clock.getElapsedTime(); renderer.render(scene, cam); })();
+  (function loop() { requestAnimationFrame(loop); if (!inView || playing) return; mat.uniforms.time.value = clock.getElapsedTime(); renderer.render(scene, cam); })();
   setInfo(0);
 }
 

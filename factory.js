@@ -216,7 +216,7 @@ export function initFactory({ reduceMotion = false } = {}) {
   let last = 0, t = 0;
   function tick(now) {
     requestAnimationFrame(tick);
-    if (document.hidden || now - last < 33) return;
+    if (document.hidden || document.body.classList.contains('vid-open') || now - last < 33) return;
     const dt = Math.min(3, (now - last) / 16.7 || 1); last = now; t += dt;
     for (const p of dust) {
       p.x += (p.vx + Math.sin(t * 0.01 + p.ph) * 0.05) * dt; p.y += p.vy * dt;
