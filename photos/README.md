@@ -11,8 +11,8 @@ The labelled box on the site is replaced automatically. JPG is best; keep each u
 | crumbs.jpg | PHOTO 4: Crumbs Cookies product or stall |
 | arduino.jpg | PHOTO 5: Arduino class or kit |
 | sibudeal.jpg | PHOTO 6: Sibu Deal website screenshot |
-| leader-01.jpg â€¦ leader-11.jpg | PHOTO 7: Leadership & community slideshow. Shown one by one in number order (01 first), each zoomed to fill the box. To add more, raise data-max in index.html |
-| ach-ssaihack.jpg | PHOTO 8: Singaporeâ€“Sarawak AI Design Hackathon 2025 |
+| leader-01.jpg … leader-10.jpg | PHOTO 7: Leadership & community slideshow. Shown one by one in number order (01 first), each zoomed to fill the box. To add more, raise data-max in index.html |
+| ach-ssaihack.jpg | PHOTO 8: Singapore–Sarawak AI Design Hackathon 2025 |
 | ach-codefusion.jpg | PHOTO 9: Code Fusion 2023 |
 | ach-hackwknd.jpg | PHOTO 10: HACKWKND 2025 |
 | ach-podcast.jpg | PHOTO 11: English Podcast Competition 2026 |
