@@ -151,6 +151,7 @@ b{font-weight:700}
 .ph.slideshow img[src$="leader-08.jpg"]{object-position:50% 68%}
 .ph.slideshow img[src$="leader-09.jpg"]{object-position:50% 50%}
 .ph.slideshow img[src$="leader-10.jpg"]{object-position:50% 42%}
+.ph.slideshow img[src$="leader-11.jpg"]{object-position:50% 62%}
 .ph.slideshow img.slide.on{opacity:1;transform:scale(1)}
 .ph.slideshow.has-img:hover img.slide.on{transform:scale(1.03)}
 .ss-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.7));font-size:11px;color:#fff;z-index:2}
