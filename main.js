@@ -109,6 +109,7 @@ function initSlideshow(fig) {
       imgs = imgs.filter(Boolean);
       if (!imgs.length) return;
       box.remove(); fig.classList.add('has-img');
+      const bg = document.createElement('div'); bg.className = 'ss-bg'; bg.style.backgroundImage = `url("${imgs[0].src}")`; fig.appendChild(bg);
       imgs.forEach((im, i) => { im.alt = `${label.replace(/^PHOTO \d+ — /, '')} ${i + 1}`; im.className = 'slide' + (i ? '' : ' on'); im.decoding = 'async'; fig.appendChild(im); });
       if (imgs.length < 2) return;
       const bar = document.createElement('div'); bar.className = 'ss-bar mono';
@@ -120,6 +121,7 @@ function initSlideshow(fig) {
         imgs[cur].classList.remove('on'); dots[cur].classList.remove('on');
         cur = (n + imgs.length) % imgs.length;
         imgs[cur].classList.add('on'); dots[cur].classList.add('on');
+        bg.style.backgroundImage = `url("${imgs[cur].src}")`;
         num.textContent = `${String(cur + 1).padStart(2, '0')} / ${String(imgs.length).padStart(2, '0')}`;
       };
       const run = () => { clearInterval(timer); timer = visible && !hover ? setInterval(() => show(cur + 1), 2600) : null; };
