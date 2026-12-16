@@ -42,7 +42,7 @@ const WORKS = [
   { title: 'MedTech', year: '2026 · TECHFRONTIER FINALIST', img: 'photos/work-medtech.jpg?v=2',
     label: 'WORK 6 — MedTech smart first-aid kit',
     desc: 'A start-up concept for a smart first-aid kit pairing an IoT ECG monitor with health-support software.',
-    stack: 'IOT ECG · HEALTH SOFTWARE · START-UP PITCH', link: '', file: 'photos/medtech-demo.mp4' },
+    stack: 'IOT ECG · HEALTH SOFTWARE · START-UP PITCH', link: 'https://ja638amne.github.io/medtech/', file: 'photos/medtech-demo.mp4' },
   { title: 'Sibu Deal', year: '2023 · FREELANCE CLIENT', img: 'photos/work-sibudeal.jpg?v=2',
     label: 'WORK 9 — Sibu Deal website home page',
     desc: 'Designed in Figma for a paying client in my first year: a local news, events and deals site for Sibu. The linked site is a showcase version rebuilt with sample content, not the actual website delivered to the client, which stays private under the client\'s privacy policy.',
