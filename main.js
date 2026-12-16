@@ -898,23 +898,18 @@ async function initDebug() {
 /* =========================================================
    BOOT
    ========================================================= */
+// no loading screen: the page opens straight on the hero, and scroll positions are re-measured once
+// every image has finished loading
 async function boot() {
-  document.body.classList.add('loading');
-  const lines = ['> boot node_jho ............ ', '> load profile.json ........ ', '> mount three.js scene ..... ', '> calibrate sensor pods .... ', '> sync works archive ....... ', '> signal established ....... '];
-  const pre = $('#boot'), fill = $('#load-fill'), pct = $('#load-pct');
-  const prog = { v: 0 };
   try { initFactory({ reduceMotion }); } catch (e) { console.warn('factory backdrop unavailable', e); }
-  const done = (async () => { initPlaceholders(); try { initMast(); } catch (e) { console.warn('WebGL hero unavailable', e); } try { initWorks(); } catch (e) { console.warn(e); } await document.fonts.ready; })();
-  for (let i = 0; i < lines.length; i++) {
-    pre.innerHTML += lines[i] + '<span class="ok">OK</span>\n';
-    await new Promise((r) => gsap.to(prog, { v: (i + 1) / lines.length * 100, duration: reduceMotion ? 0.01 : 0.22, ease: 'none',
-      onUpdate: () => { fill.style.width = prog.v + '%'; pct.textContent = String(Math.round(prog.v)).padStart(3, '0') + '%'; }, onComplete: r }));
-  }
-  await done;
+  initPlaceholders();
+  try { initMast(); } catch (e) { console.warn('WebGL hero unavailable', e); }
+  try { initWorks(); } catch (e) { console.warn(e); }
+  await document.fonts.ready;
   initScroll(); initHud(); bindScramble(); initDebug();
-  gsap.to('#loader', { yPercent: -100, duration: reduceMotion ? 0.01 : 0.9, ease: 'power4.inOut', delay: 0.15,
-    onComplete: () => { $('#loader').remove(); document.body.classList.remove('loading'); ScrollTrigger.sort(); ScrollTrigger.refresh(); } });
-  $$('[data-scramble-auto]').forEach((el, i) => setTimeout(() => scramble(el, 1.3), 650 + i * 220));
-  gsap.from('.hero-sub, .hero-tags, .kicker', { opacity: 0, y: 20, duration: 1, stagger: 0.1, delay: 0.9 });
+  ScrollTrigger.sort(); ScrollTrigger.refresh();
+  $$('[data-scramble-auto]').forEach((el, i) => setTimeout(() => scramble(el, 1.3), 200 + i * 220));
+  gsap.from('.hero-sub, .hero-tags, .kicker', { opacity: 0, y: 20, duration: 1, stagger: 0.1, delay: 0.3 });
 }
-window.addEventListener('load', boot);
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+window.addEventListener('load', () => { if (window.ScrollTrigger) ScrollTrigger.refresh(); });
