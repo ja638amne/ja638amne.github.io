@@ -94,8 +94,49 @@ function bindScramble() {
 /* =========================================================
    PHOTO PLACEHOLDERS ("kotak")
    ========================================================= */
+/* slideshow box: <figure class="ph slideshow" data-slides="photos/leader-##.jpg" data-max="10">
+   loads 01..count in order, skips any file that is missing, then shows them one by one (crossfade),
+   only while the box is on screen; hover pauses it, the dots jump to a photo */
+function initSlideshow(fig) {
+  const pattern = fig.dataset.slides, count = +fig.dataset.max || 10, label = fig.dataset.label || 'PHOTOS';
+  const box = document.createElement('div');
+  box.className = 'ph-label';
+  box.innerHTML = `${label}<em>drop files → ${pattern.replace('##', '01')} … ${pattern.replace('##', String(count).padStart(2, '0'))}</em>`;
+  fig.appendChild(box);
+  const srcs = Array.from({ length: count }, (_, i) => pattern.replace('##', String(i + 1).padStart(2, '0')));
+  Promise.all(srcs.map((src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; })))
+    .then((imgs) => {
+      imgs = imgs.filter(Boolean);
+      if (!imgs.length) return;
+      box.remove(); fig.classList.add('has-img');
+      imgs.forEach((im, i) => { im.alt = `${label.replace(/^PHOTO \d+ — /, '')} ${i + 1}`; im.className = 'slide' + (i ? '' : ' on'); im.decoding = 'async'; fig.appendChild(im); });
+      if (imgs.length < 2) return;
+      const bar = document.createElement('div'); bar.className = 'ss-bar mono';
+      bar.innerHTML = `<span class="ss-n">01 / ${String(imgs.length).padStart(2, '0')}</span><span class="ss-dots">${imgs.map((_, i) => `<button aria-label="Photo ${i + 1}"${i ? '' : ' class="on"'}></button>`).join('')}</span>`;
+      fig.appendChild(bar);
+      const dots = $$('button', bar), num = $('.ss-n', bar);
+      let cur = 0, timer = null, visible = false, hover = false;
+      const show = (n) => {
+        imgs[cur].classList.remove('on'); dots[cur].classList.remove('on');
+        cur = (n + imgs.length) % imgs.length;
+        imgs[cur].classList.add('on'); dots[cur].classList.add('on');
+        num.textContent = `${String(cur + 1).padStart(2, '0')} / ${String(imgs.length).padStart(2, '0')}`;
+      };
+      const run = () => { clearInterval(timer); timer = visible && !hover ? setInterval(() => show(cur + 1), 2600) : null; };
+      dots.forEach((d, i) => d.addEventListener('click', () => { show(i); run(); }));
+      fig.addEventListener('mouseenter', () => { hover = true; run(); });
+      fig.addEventListener('mouseleave', () => { hover = false; run(); });
+      new IntersectionObserver(([e]) => {
+        const was = visible; visible = e.isIntersecting;
+        if (visible && !was) show(0); // start from the first photo every time you arrive
+        run();
+      }, { threshold: 0.35 }).observe(fig);
+    });
+}
+
 function initPlaceholders() {
-  $$('.ph').forEach((fig) => {
+  $$('.ph.slideshow').forEach(initSlideshow);
+  $$('.ph:not(.slideshow)').forEach((fig) => {
     const src = fig.dataset.src, label = fig.dataset.label || 'PHOTO';
     const box = document.createElement('div');
     box.className = 'ph-label';

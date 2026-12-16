@@ -139,6 +139,13 @@ b{font-weight:700}
 .card h4{font-size:19px;margin:10px 0 6px;line-height:1.2}
 .card p{color:var(--dim);font-size:14px}
 .ph.card-ph{min-height:180px}
+.ph.slideshow img.slide{opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 3.2s ease-out,filter .5s}
+.ph.slideshow img.slide.on{opacity:1;transform:scale(1)}
+.ph.slideshow.has-img:hover img.slide.on{transform:scale(1.03)}
+.ss-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.7));font-size:11px;color:#fff;z-index:2}
+.ss-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.ss-dots button{width:7px;height:7px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.45);cursor:pointer;transition:width .3s,background .3s}
+.ss-dots button.on{width:18px;border-radius:4px;background:var(--red)}
 
 /* achievements */
 .ach-list{border-top:1px solid var(--line)}
