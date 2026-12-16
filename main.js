@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { initFactory } from './factory.js?v=20261216x';
+import { initFactory } from './factory.js?v=20261216y';
 
 /* =========================================================
    EDIT HERE — projects shown in the "Selected Works" slider.
@@ -14,7 +14,7 @@ const WORKS = [
   { title: 'Re:Play', year: '2026 · FINAL YEAR PROJECT', img: 'photos/work-replay.jpg',
     label: 'WORK 1 — Re:Play homepage screenshot',
     desc: 'A circular-economy marketplace for whole collectible toys and spare parts, with Want-to-Buy alerts for missing parts. Helps people repair instead of replace (SDG 12).',
-    stack: 'FIGMA · REACT · TAILWIND · NODE.JS · EXPRESS · FIREBASE · RESEND', link: '', file: 'photos/replay-showcase.mp4' },
+    stack: 'FIGMA · REACT · TAILWIND · NODE.JS · EXPRESS · FIREBASE · RESEND', link: '', file: 'photos/replay-showcase-720.mp4' },
   { title: 'Shadows Left Behind', year: '2026 · INTERACTIVE WEB', img: 'photos/work-shadows.jpg',
     label: 'WORK 2 — Shadows Left Behind screenshot',
     desc: 'A bilingual hand-gesture shadow-puppet story about NASA’s Opportunity rover. Move your hand in front of the camera to become the puppeteer.',
@@ -631,7 +631,7 @@ function initWorks() {
       f.style.cssText = 'position:fixed;left:-9999px;top:0;width:320px;height:180px;border:0;opacity:0;pointer-events:none';
       f.onload = () => setTimeout(() => f.remove(), 4000); document.body.appendChild(f);
     }
-    warmVids = WORKS.filter((w) => w.file).map((w) => { const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true; v.src = w.file; v.load(); return v; });
+    warmVids = WORKS.filter((w) => w.file).map((w) => { const v = document.createElement('video'); v.preload = 'auto'; v.muted = true; v.src = w.file; v.load(); return v; });
     WORKS.forEach((w) => { if (w.img) new Image().src = w.img; });
   }, { rootMargin: '100% 0px' }).observe(canvas);
   addEventListener('keydown', (e) => { if (!inView) return; if (e.key === 'ArrowRight') go(cur + 1, 1); if (e.key === 'ArrowLeft') go(cur - 1, -1); });
