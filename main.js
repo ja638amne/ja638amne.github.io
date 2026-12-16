@@ -14,7 +14,7 @@ const WORKS = [
   { title: 'Re:Play', year: '2026 · FINAL YEAR PROJECT', img: 'photos/work-replay.jpg',
     label: 'WORK 1 — Re:Play homepage screenshot',
     desc: 'A circular-economy marketplace for whole collectible toys and spare parts, with Want-to-Buy alerts for missing parts. Helps people repair instead of replace (SDG 12).',
-    stack: 'FIGMA · REACT · TAILWIND · NODE.JS · EXPRESS · FIREBASE · RESEND', link: '', file: 'photos/replay-demo.mp4' },
+    stack: 'FIGMA · REACT · TAILWIND · NODE.JS · EXPRESS · FIREBASE · RESEND', link: '', file: 'photos/replay-showcase.mp4' },
   { title: 'Shadows Left Behind', year: '2026 · INTERACTIVE WEB', img: 'photos/work-shadows.jpg',
     label: 'WORK 2 — Shadows Left Behind screenshot',
     desc: 'A bilingual hand-gesture shadow-puppet story about NASA’s Opportunity rover. Move your hand in front of the camera to become the puppeteer.',
