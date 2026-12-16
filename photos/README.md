@@ -1,4 +1,4 @@
-﻿# Photos for the portfolio
+# Photos for the portfolio
 
 Drop each picture into this folder using **exactly** the file name below.
 The labelled box on the site is replaced automatically. JPG is best; keep each under ~500 KB.
