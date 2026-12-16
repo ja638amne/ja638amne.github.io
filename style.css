@@ -111,6 +111,7 @@ b{font-weight:700}
 .ph.tall{grid-row:span 2;min-height:560px}
 .ph.wide{min-height:240px}
 .ph[data-src^="photos/candid.jpg"] img{object-position:50% 0%}
+.ph[data-src="photos/uts.jpg"] img{object-position:50% 19%}
 .about-copy p{margin-bottom:16px;max-width:620px;color:#cfcad0}
 .about-copy .lead{font-size:clamp(20px,2vw,28px);line-height:1.35;color:var(--ink)}
 .skills{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;margin-top:26px;font-size:12px}
