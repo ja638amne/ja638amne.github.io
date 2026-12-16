@@ -113,9 +113,9 @@ b{font-weight:700}
 .ph[data-src^="photos/candid.jpg"] img{object-position:50% 0%}
 .ph[data-src="photos/uts.jpg"] img{object-position:50% 22%}
 /* education: two school cards stacked left, portrait campus photo right */
-.edu .edu-grid{grid-template-columns:2fr 1fr}
+.edu .edu-grid{grid-template-columns:2.4fr 1fr}
 .edu .edu-grid > .card{grid-column:1}
-.edu .edu-grid > .ph{grid-column:2;grid-row:1 / span 2;aspect-ratio:4/5;min-height:0;height:auto}
+.edu .edu-grid > .ph{grid-column:2;grid-row:1 / span 3;aspect-ratio:4/5;min-height:0;height:auto}
 @media (max-width:900px){.edu .edu-grid{grid-template-columns:1fr}.edu .edu-grid > .ph{grid-column:1;grid-row:auto;width:100%;max-width:420px;justify-self:center}}
 .about-copy p{margin-bottom:16px;max-width:620px;color:#cfcad0}
 .about-copy .lead{font-size:clamp(20px,2vw,28px);line-height:1.35;color:var(--ink)}
