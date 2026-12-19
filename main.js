@@ -22,7 +22,7 @@ const WORKS = [
   { title: 'RoadSense', year: '2026 · MOBILE APP COMPETITION 8.0', img: 'photos/work-roadsense.jpg',
     label: 'WORK — RoadSense app screen',
     desc: 'An AI co-pilot for new P-plate drivers: on-device traffic-light and road-sign detection, a brake countdown, drowsiness alerts, auto-lock Focus Mode and rewards for safe driving. Team of three; I led the UI/UX and React frontend.',
-    stack: 'FIGMA · REACT · VITE · TAILWIND · FIREBASE · LEAFLET · PYTHON AI', link: 'https://github.com/ja638amne/road-sense' },
+    stack: 'FIGMA · REACT · VITE · TAILWIND · FIREBASE · LEAFLET · PYTHON AI', link: '' },
   { title: 'Elements Quest', year: '2025 · ONECHAIN GAMEFI HACKATHON', img: 'photos/work-elementsquest.jpg',
     label: 'WORK — Elements Quest gameplay',
     desc: '“Tomato’s Short Trip” — a 2D pixel-art platformer across five elemental realms. Collected Elemental Cards are tradable on a web marketplace through OneWallet, and purchases sync straight into the Godot game in real time.',
