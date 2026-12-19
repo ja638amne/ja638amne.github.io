@@ -14,7 +14,7 @@ const WORKS = [
   { title: 'Re:Play', year: '2026 · FINAL YEAR PROJECT', img: 'photos/work-replay.jpg',
     label: 'WORK 1 — Re:Play homepage screenshot',
     desc: 'A circular-economy marketplace for whole collectible toys and spare parts, with Want-to-Buy alerts for missing parts. Helps people repair instead of replace (SDG 12).',
-    stack: 'FIGMA · REACT · TAILWIND · NODE.JS · EXPRESS · FIREBASE · RESEND', link: '', file: 'photos/replay-showcase-720.mp4' },
+    stack: 'FIGMA · REACT · TAILWIND · NODE.JS · EXPRESS · FIREBASE · RESEND', link: 'https://replay-toys.vercel.app', linkText: 'VISIT LIVE WEBSITE ↗', file: 'photos/replay-showcase-720.mp4' },
   { title: 'Shadows Left Behind', year: '2026 · INTERACTIVE WEB', img: 'photos/work-shadows.jpg',
     label: 'WORK 2 — Shadows Left Behind screenshot',
     desc: 'A bilingual hand-gesture shadow-puppet story about NASA’s Opportunity rover. Move your hand in front of the camera to become the puppeteer.',
@@ -557,7 +557,7 @@ function initWorks() {
     $('#w-idx').textContent = `${String(i + 1).padStart(2, '0')} / ${String(WORKS.length).padStart(2, '0')}`;
     $('#w-year').textContent = w.year; $('#w-desc').textContent = w.desc; $('#w-stack').textContent = w.stack;
     const t = $('#w-title'); t.dataset.final = w.title; t.textContent = w.title; scramble(t, 0.6);
-    const a = $('#w-link'); if (w.link) { a.href = w.link; a.style.display = ''; a.textContent = w.video ? 'OPEN ON YOUTUBE ↗' : 'VIEW PROJECT ↗'; } else a.style.display = 'none';
+    const a = $('#w-link'); if (w.link) { a.href = w.link; a.style.display = ''; a.textContent = w.linkText ? w.linkText : w.video ? 'OPEN ON YOUTUBE ↗' : 'VIEW PROJECT ↗'; } else a.style.display = 'none';
     const hasVid = !!(w.video || w.file);
     $('#w-play').style.display = hasVid ? '' : 'none';
     $('.works-view').classList.toggle('has-video', hasVid);
