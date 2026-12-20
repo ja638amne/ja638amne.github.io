@@ -372,8 +372,8 @@ body.vid-open .tv-noise,body.vid-open #channel::before{animation:none}
 /* photography cards: link to the Instagram posts */
 .media-acc{margin:0 0 34px}
 .media-sub.photo-sub{margin:44px 0 22px;font-family:var(--display);font-weight:400;font-size:clamp(26px,2.6vw,40px);line-height:1.1;letter-spacing:normal;text-transform:uppercase;color:var(--ink)}
-.photo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-.photo-card{text-decoration:none}
+.photo-grid{--n:5;--g:20px;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g)}
+.photo-card{text-decoration:none;flex:0 0 calc((100% - (var(--n) - 1)*var(--g))/var(--n) - .1px)}
 .photo-card .mc-shot{aspect-ratio:3/4}
-@media (max-width:1000px){.photo-grid{grid-template-columns:1fr 1fr}}
-@media (max-width:480px){.photo-grid{gap:12px}}
+@media (max-width:1000px){.photo-grid{--n:3}}
+@media (max-width:600px){.photo-grid{--n:2;--g:12px}}
