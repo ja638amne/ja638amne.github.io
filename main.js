@@ -613,7 +613,7 @@ function initWorks() {
   }
   $('#w-play').onclick = () => openVideo(WORKS[cur]);
   // Media Work cards reuse the same player
-  $$('.media-card').forEach((c) => c.addEventListener('click', () => openVideo({ title: c.dataset.title, file: c.dataset.file, img: c.dataset.poster, caption: 'MEDIA WORK' })));
+  $$('.media-card[data-file]').forEach((c) => c.addEventListener('click', () => openVideo({ title: c.dataset.title, file: c.dataset.file, img: c.dataset.poster, caption: 'MEDIA WORK' })));
   // "PROOF ▸ project" buttons in the stations jump to that project in the slider
   $$('.st-proof button').forEach((b) => b.addEventListener('click', () => {
     const i = WORKS.findIndex((w) => w.title === b.dataset.work); if (i < 0) return;
