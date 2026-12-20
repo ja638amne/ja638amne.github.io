@@ -552,13 +552,14 @@ function initWorks() {
   let cur = 0, busy = false;
   const list = $('#works-list');
   WORKS.forEach((w, i) => { const li = document.createElement('li'); li.textContent = `${String(i + 1).padStart(2, '0')} ${w.title}`; li.onclick = () => go(i); list.appendChild(li); });
+  const playable = (w) => !!(w.video || w.file);
   function setInfo(i) {
     const w = WORKS[i];
     $('#w-idx').textContent = `${String(i + 1).padStart(2, '0')} / ${String(WORKS.length).padStart(2, '0')}`;
     $('#w-year').textContent = w.year; $('#w-desc').textContent = w.desc; $('#w-stack').textContent = w.stack;
     const t = $('#w-title'); t.dataset.final = w.title; t.textContent = w.title; scramble(t, 0.6);
     const a = $('#w-link'); if (w.link) { a.href = w.link; a.style.display = ''; a.textContent = w.linkText ? w.linkText : w.video ? 'OPEN ON YOUTUBE ↗' : 'VIEW PROJECT ↗'; } else a.style.display = 'none';
-    const hasVid = !!(w.video || w.file);
+    const hasVid = playable(w);
     $('#w-play').style.display = hasVid ? '' : 'none';
     $('.works-view').classList.toggle('has-video', hasVid);
     $$('li', list).forEach((li, k) => li.classList.toggle('on', k === i));
@@ -581,13 +582,12 @@ function initWorks() {
   canvas.addEventListener('pointerdown', (e) => { sx = e.clientX; });
   addEventListener('pointerup', (e) => { if (sx === null) return; const dx = e.clientX - sx; sx = null;
     if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-    else if (e.target === canvas) { if (WORKS[cur].video || WORKS[cur].file) openVideo(WORKS[cur]); else go(cur + 1, 1); } });
+    else if (e.target === canvas) { if (playable(WORKS[cur])) openVideo(WORKS[cur]); else go(cur + 1, 1); } });
 
   // in-page TV player for projects that have a video
   const modal = $('#video-modal'), frame = $('#video-frame');
   let playing = false;
-  function openVideo(w) {
-    playing = true;
+  function loadPlayer(w) {
     // poster + spinner show instantly; the player fades in over them the moment it is ready
     frame.innerHTML = `<img class="vf-poster" src="${w.img}" alt=""><i class="vf-load"></i>` + (w.file
       ? `<video src="${w.file}" poster="${w.img}" controls autoplay playsinline preload="auto" title="${w.title} demo video"></video>`
@@ -597,7 +597,11 @@ function initWorks() {
     if (w.file) { player.addEventListener('canplay', show, { once: true }); player.play?.().catch(() => {}); }
     else player.addEventListener('load', show, { once: true });
     setTimeout(show, 1800);                                          // never leave the spinner up
-    $('#video-title').textContent = w.title + ' — PROJECT VIDEO';
+  }
+  function openVideo(w) {
+    playing = true;
+    loadPlayer(w);
+    $('#video-title').textContent = `${w.title} — ${w.caption || 'PROJECT VIDEO'}`;
     modal.hidden = false; document.body.classList.add('vid-open'); Sound.tear();
     gsap.fromTo('.vm-screen', { scaleY: 0.01, scaleX: 1.2, filter: 'brightness(5)' }, { scaleY: 1, scaleX: 1, filter: 'brightness(1)', duration: 0.6, ease: 'expo.out', clearProps: 'filter,transform' });
     gsap.fromTo(modal, { opacity: 0 }, { opacity: 1, duration: 0.25 });
@@ -608,6 +612,8 @@ function initWorks() {
     gsap.to(modal, { opacity: 0, duration: 0.3, delay: 0.15, onComplete: () => { modal.hidden = true; frame.innerHTML = ''; playing = false; document.body.classList.remove('vid-open'); } });
   }
   $('#w-play').onclick = () => openVideo(WORKS[cur]);
+  // Media Work cards reuse the same player
+  $$('.media-card').forEach((c) => c.addEventListener('click', () => openVideo({ title: c.dataset.title, file: c.dataset.file, img: c.dataset.poster, caption: 'MEDIA WORK' })));
   // "PROOF ▸ project" buttons in the stations jump to that project in the slider
   $$('.st-proof button').forEach((b) => b.addEventListener('click', () => {
     const i = WORKS.findIndex((w) => w.title === b.dataset.work); if (i < 0) return;
@@ -635,7 +641,7 @@ function initWorks() {
     WORKS.forEach((w) => { if (w.img) new Image().src = w.img; });
   }, { rootMargin: '100% 0px' }).observe(canvas);
   addEventListener('keydown', (e) => { if (!inView) return; if (e.key === 'ArrowRight') go(cur + 1, 1); if (e.key === 'ArrowLeft') go(cur - 1, -1); });
-  setInterval(() => { if (inView && !busy && !playing && !document.hidden && !WORKS[cur].video && !WORKS[cur].file) go(cur + 1, 1); }, 6500);
+  setInterval(() => { if (inView && !busy && !playing && !document.hidden && !playable(WORKS[cur])) go(cur + 1, 1); }, 6500);
 
   function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); mat.uniforms.res.value.set(w, h); }
   resize(); addEventListener('resize', resize);
